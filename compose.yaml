@@ -1,0 +1,63 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-db}
+      POSTGRES_USER: ${DB_USER:-usr}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-4aS7KzJ7}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks: [backend]
+
+  php:
+    build: .
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-db}
+      DB_USER: ${DB_USER:-usr}
+      DB_PASSWORD: ${DB_PASSWORD:-4aS7KzJ7}
+    volumes:
+      - ./src:/app:ro
+      - php_sessions:/php_sessions
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, php, '-r', "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+    networks: [backend]
+
+  nginx:
+    restart: unless-stopped
+    image: nginx:stable-alpine
+    ports:
+      - '${APP_PORT:-8080}:80'
+    volumes:
+      - ./public:/usr/share/nginx/html:ro
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      php:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, wget, '-q', '-O', /dev/null, 'http://127.0.0.1/about.html']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [backend, external]
+networks:
+  backend:
+    internal: true
+  external: {}
+volumes:
+  database:
+  php_sessions:
