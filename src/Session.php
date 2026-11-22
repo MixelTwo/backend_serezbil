@@ -17,12 +17,11 @@ class Session
 	public static function user(PDO $db): ?array
 	{
 		if (!isset($_SESSION['user_id'])) return null;
-		return ['id' => 1, 'login' => 'qwerty', 'email' => 'qwe@r.ty'];
-		// $query = $db->prepare('SELECT id, login, email, role FROM users WHERE id = ?');
-		// $query->execute([$_SESSION['user_id']]);
-		// $user = $query->fetch();
-		// if (!$user) unset($_SESSION['user_id']);
-		// return $user ?: null;
+		$query = $db->prepare('SELECT id, login, email, role FROM users WHERE id = ?');
+		$query->execute([$_SESSION['user_id']]);
+		$user = $query->fetch();
+		if (!$user) unset($_SESSION['user_id']);
+		return $user ?: null;
 	}
 
 	public static function login(int $userId): void

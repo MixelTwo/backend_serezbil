@@ -17,4 +17,4 @@ WORKDIR /app
 USER www-data
 
 EXPOSE 9000
-CMD ["php-fpm"]
+CMD ["sh", "entrypoint.sh"]

@@ -10,16 +10,79 @@ services:
       - database:/var/lib/postgresql/data
     healthcheck:
       test:
-        [CMD-SHELL, 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+        - CMD-SHELL
+        - 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"'
       interval: 2s
       timeout: 3s
       retries: 30
     networks: [backend]
 
+  pgadmin:
+    image: dpage/pgadmin4:9.19.0
+    restart: unless-stopped
+    profiles: [dev]
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@example.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin}
+      PGADMIN_REPLACE_SERVERS_ON_STARTUP: "True"
+      PGADMIN_DISABLE_POSTFIX: "1"
+      PGADMIN_SERVER_JSON_FILE: /tmp/pgadmin-bootstrap/servers.json
+      DB_NAME: ${DB_NAME:-db}
+      DB_USER: ${DB_USER:-usr}
+      DB_PASSWORD: ${DB_PASSWORD:-4aS7KzJ7}
+    ports:
+      - "${PGADMIN_PORT:-5050}:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        umask 077
+
+        STORAGE="/var/lib/pgadmin/storage/$$(printf '%s' "$${PGADMIN_DEFAULT_EMAIL}" | tr '@' '_')"
+
+        mkdir -p "$$STORAGE"
+        mkdir -p /tmp/pgadmin-bootstrap
+
+        cat <<EOF > /tmp/pgadmin-bootstrap/servers.json
+        {
+          "Servers": {
+            "1": {
+              "Name": "Local Postgres",
+              "Group": "Servers",
+              "Host": "db",
+              "Port": 5432,
+              "MaintenanceDB": "$${DB_NAME}",
+              "Username": "$${DB_USER}",
+              "ConnectionParameters": {
+                "sslmode": "prefer",
+                "passfile": "pgpass"
+              }
+            }
+          }
+        }
+        EOF
+
+        printf 'db:5432:*:%s:%s\n' \
+          "$${DB_USER}" \
+          "$${DB_PASSWORD}" \
+          > "$$STORAGE/pgpass"
+
+        chmod 600 "$$STORAGE/pgpass"
+
+        exec /entrypoint.sh
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [backend, external]
+
   php:
     build: .
     restart: unless-stopped
     environment:
+      APP_ENV: ${APP_ENV:-dev}
       DB_HOST: db
       DB_NAME: ${DB_NAME:-db}
       DB_USER: ${DB_USER:-usr}
@@ -39,8 +102,8 @@ services:
     networks: [backend]
 
   nginx:
-    restart: unless-stopped
     image: nginx:stable-alpine
+    restart: unless-stopped
     ports:
       - "${APP_PORT:-8080}:80"
     volumes:
@@ -55,10 +118,13 @@ services:
       timeout: 3s
       retries: 10
     networks: [backend, external]
+
 networks:
   backend:
     internal: true
   external: {}
+
 volumes:
   database:
   php_sessions:
+  pgadmin_data:
