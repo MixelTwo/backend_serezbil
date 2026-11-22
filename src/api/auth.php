@@ -14,10 +14,7 @@ class ApiAuth extends ApiBase
 		#[DataContract([
 			'login' => ['text', 1, 100],
 			'email' => ['email'],
-			'password' => ['text', 8],
-			'for_contract_example' => new DataContract(is_array: true, fields: [
-				'field' => ['arrayOf', 'integer', -20, 100],
-			]),
+			'password' => ['password', 8],
 		])]
 		array $body
 	) {}

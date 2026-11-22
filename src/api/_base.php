@@ -1,11 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 class ApiBase
 {
 	protected const BASE = '';
 	public function __construct(protected readonly PDO $db) {}
 
-	static public function getRoutes()
+	public static function getRoutes(): array
 	{
 		$reflection = new ReflectionClass(static::class);
 		$methods = $reflection->getMethods(ReflectionMethod::IS_PUBLIC);
@@ -13,28 +15,23 @@ class ApiBase
 		$routes = [];
 		foreach ($methods as $method) {
 			$attributes = $method->getAttributes(Route::class);
-			if (empty($attributes)) continue;
-
-			$parameters = $method->getParameters();
-			$body = null;
-			foreach ($parameters as $param) {
-				if ($param->getName() == 'body') {
-					$body = true;
-					$attrs = $param->getAttributes(DataContract::class);
-					if (empty($attrs)) continue;
-					$body = $attrs[0]->newInstance();
-				}
-			}
+			if (!$attributes) continue;
 
 			foreach ($attributes as $attribute) {
 				$route = $attribute->newInstance();
 				$route->template = static::BASE . $route->template;
 				$route->class = static::class;
-				$route->body = $body;
+				$route->class_method = $method->getName();
+				foreach ($method->getParameters() as $param) {
+					$name = $param->getName();
+					if (!in_array($name, ['body', 'query', 'params'], true))
+						throw new LogicException("Неизвестный параметр обработчика: {$name}");
+					$attrs = $param->getAttributes(DataContract::class);
+					$route->$name = $attrs ? $attrs[0]->newInstance() : true;
+				}
 				$routes[] = $route;
 			}
 		}
-
 		return $routes;
 	}
 }
@@ -43,7 +40,10 @@ class ApiBase
 class Route
 {
 	public string $class = '';
+	public string $class_method = '';
 	public DataContract | true | null $body = null;
+	public DataContract | true | null $query = null;
+	public DataContract | true | null $params = null;
 
 	public function __construct(
 		public string $template,

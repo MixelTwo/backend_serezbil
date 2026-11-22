@@ -10,6 +10,7 @@ RUN --mount=type=cache,target=/var/cache/apk \
 
 RUN mkdir -p /php_sessions && chown www-data:www-data /php_sessions
 
+COPY ./src/php.ini /usr/local/etc/php/conf.d/app.ini
 COPY --chown=www-data:www-data ./src /app
 WORKDIR /app
 

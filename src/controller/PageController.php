@@ -2,38 +2,42 @@
 
 declare(strict_types=1);
 
-require_once dirname(__DIR__, 1) . '/utils.php';
+require_once dirname(__DIR__) . '/utils.php';
+require_once dirname(__DIR__) . '/Session.php';
 
 class PageController
 {
 	public function __construct(private readonly PDO $db) {}
+
 	public function run(string $path, string $method): void
 	{
-		if ($method == 'HEAD') return;
-		if ($method != 'GET') {
+		header('Cache-Control: no-store');
+		if (!in_array($method, ['GET', 'HEAD'], true)) {
 			header('Allow: GET, HEAD');
-			http_response_code(405);
-			return;
+			throw new ApiException(405, 'method_not_allowed', 'Метод не поддерживается.');
 		}
 		$view = $this->selectView($path);
-		$this->renderView($view);
-	}
-
-	private function renderView(View $view)
-	{
+		http_response_code($view->view === '404' ? 404 : 200);
 		header('Content-Type: text/html; charset=utf-8');
-		require dirname(__DIR__, 1) . '/layout.php';
+		if ($method === 'HEAD') return;
+
+		Session::start();
+		$user = Session::user($this->db);
+		$csrfToken = Session::csrfToken();
+		session_write_close();
+		require dirname(__DIR__) . '/layout.php';
 	}
 
 	private function selectView(string $path): View
 	{
 		$path = str_rem_end($path, ".html");
-		$path = str_rem_end($path, ".html");
-		$path = str_rem_end($path, "/");
-
-		if ($path == "/") return new View('main', 'Игры и сеансы');
-		if ($path == "/about") return new View('about', 'О центре');
-		return new View('404', 'Нет такой страницы');
+		$path = str_rem_end($path, ".php");
+		$path = rtrim($path, '/') ?: '/';
+		return match ($path) {
+			'/' => new View('main', 'Игры и сеансы'),
+			'/about' => new View('about', 'О центре'),
+			default => new View('404', 'Нет такой страницы'),
+		};
 	}
 }
 

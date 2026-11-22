@@ -8,7 +8,7 @@ require_once __DIR__ . '/ApiException.php';
 require_once __DIR__ . '/controller/ApiController.php';
 require_once __DIR__ . '/controller/PageController.php';
 
-$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
+$path = explode('?', $_SERVER['REQUEST_URI'], 2)[0] ?: '/';
 $is_api_request = $path == '/api' || str_starts_with($path, '/api/');
 
 try {
@@ -22,9 +22,9 @@ try {
 	write_error($is_api_request, 500, 'Ошибка сервера', 'internal_error');
 }
 
-function write_error(bool $is_api_request, int $status, string $msg, string $code)
+function write_error(bool $is_api_request, int $status, string $msg, string $code): void
 {
-	if (ob_get_length()) ob_end_clean();
+	if (ob_get_level()) ob_clean();
 	if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
 	http_response_code($status);
 	header('Cache-Control: no-store');
@@ -45,6 +45,7 @@ function write_error(bool $is_api_request, int $status, string $msg, string $cod
 			413 => 'Слишком большое тело запроса',
 			415 => 'Неверный формат',
 			422 => 'Ошибка проверки данных',
+			501 => 'Не реализовано',
 			default => 'Ошибка сервера'
 		};
 		if ($_SERVER['REQUEST_METHOD'] !== 'HEAD')

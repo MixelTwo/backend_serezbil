@@ -7,14 +7,14 @@ function escape(mixed $value): string
 	return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-$title = $route->title ?? '';
+$title = $view->title ?? '';
 if ($title) $title = 'Серезбил | ' . $title;
 else $title = 'Серезбил';
 
-$page = $route->view ?? '404';
-$params = $route->params ?? [];
+$page = $view->view ?? '404';
+$params = $view->params ?? [];
 $config = ['page' => $page, 'user' => $user ?? null, 'params' => $params];
-$user = $user ?? ['auth' => false];
+
 ?>
 <!doctype html>
 <html lang="ru">
@@ -42,12 +42,12 @@ $user = $user ?? ['auth' => false];
 				<a href="/">Игры и сеансы</a>
 				<a href="/about.html">О центре</a>
 				<a href="/rules.html">Правила</a>
-				<?php if ($user['auth']): ?><a href="/orders">Мои заказы</a><?php endif; ?>
+				<?php if ($user): ?><a href="/orders">Мои заказы</a><?php endif; ?>
 				<?php if (($user['role'] ?? '') == 'admin'): ?><a href="/admin">Управление</a><?php endif; ?>
 			</nav>
 			<div class="header__account">
-				<?php if ($user['auth']): ?>
-					<span><?= escape($user['name']) ?></span>
+				<?php if ($user): ?>
+					<span><?= escape($user['login']) ?></span>
 					<button id="logout-button">Выйти</button>
 				<?php else: ?>
 					<a class="button" href="/login">Войти</a>
