@@ -2,11 +2,13 @@ import { csrf } from "./config.js";
 
 type QueryValue = string | number | boolean;
 
+export type Query = Record<string, QueryValue | QueryValue[] | null | undefined>;
+
 interface ApiOptions
 {
     method?: string;
     body?: unknown;
-    query?: Record<string, QueryValue | QueryValue[] | null | undefined>;
+    query?: Query;
 }
 
 export class ApiError extends Error

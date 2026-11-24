@@ -2,6 +2,7 @@
   "name": "tickets-frontend",
   "private": true,
   "scripts": {
+    "generate": "php ../scripts/generate-api.php",
     "build": "tsc",
     "check": "tsc --noEmit"
   },

@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/Validate.php';
 require_once dirname(__DIR__) . '/Session.php';
-require_once dirname(__DIR__) . '/api/auth.php';
-require_once dirname(__DIR__) . '/api/games.php';
+require_once dirname(__DIR__) . '/api/routes.php';
 
 class ApiController
 {
@@ -67,10 +66,7 @@ class ApiController
 
 	private function matchRoute(string $path): array
 	{
-		$routes = array_merge(
-			ApiAuth::getRoutes(),
-			ApiGames::getRoutes(),
-		);
+		$routes = apiRoutes();
 
 		$matched = [];
 		foreach ($routes as $route) {

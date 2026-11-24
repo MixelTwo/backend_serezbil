@@ -22,6 +22,8 @@ class ApiBase
 				$route->template = static::BASE . $route->template;
 				$route->class = static::class;
 				$route->class_method = $method->getName();
+				$response = $method->getAttributes(DataContract::class);
+				$route->response = $response ? $response[0]->newInstance() : null;
 				foreach ($method->getParameters() as $param) {
 					$name = $param->getName();
 					if (!in_array($name, ['body', 'query', 'params'], true))
@@ -44,6 +46,7 @@ class Route
 	public DataContract | true | null $body = null;
 	public DataContract | true | null $query = null;
 	public DataContract | true | null $params = null;
+	public DataContract | null $response = null;
 
 	public function __construct(
 		public string $template,
@@ -52,7 +55,7 @@ class Route
 	) {}
 }
 
-#[Attribute(Attribute::TARGET_PARAMETER)]
+#[Attribute(Attribute::TARGET_PARAMETER | Attribute::TARGET_METHOD)]
 class DataContract
 {
 	public function __construct(public array $fields, public bool $is_array = false) {}

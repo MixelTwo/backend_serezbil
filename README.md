@@ -41,3 +41,25 @@ PGADMIN_PORT=5050
 ## Возможности
 
 * Запускается!
+
+## Разработка
+
+### Генерация API-клиента
+
+После изменения маршрутов или контрактов нужно обновить `frontend/src/api.generated.ts`, который автоматически создаётся командой:
+
+```cmd
+php scripts/generate-api.php
+```
+
+Достаточно PHP CLI 8.4, база данных не нужна. Или можно без установки php локально через докер запустить:
+
+```cmd
+docker run --rm -v "%cd%:/project" -w /project php:8.4-cli-alpine php scripts/generate-api.php
+```
+
+```sh
+docker run --rm -v "${PWD}:/project" -w /project php:8.4-cli-alpine php scripts/generate-api.php
+```
+
+Запускать вручную нужно только чтобы работал IntelliSense, при сборке контейнера всё сгенерируется само.
