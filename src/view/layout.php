@@ -31,23 +31,14 @@ $config = ['page' => $page, 'user' => $user ?? null, 'params' => $params];
 	<header>
 		<div class="container">
 			<a href="/" class="header__icon">
-				<img src="/favicon.svg" alt="Серезбил">
+				<img src="/favicon.svg" alt="">
+				<span>Серезбил</span>
 			</a>
 			<nav class="header__nav">
 				<a href="/">Игры и сеансы</a>
 				<a href="/about.html">О центре</a>
 				<a href="/rules.html">Правила</a>
-				<?php if ($user): ?><a href="/orders">Мои заказы</a><?php endif; ?>
-				<?php if (($user['role'] ?? '') == 'admin'): ?><a href="/admin">Управление</a><?php endif; ?>
 			</nav>
-			<div class="header__account">
-				<?php if ($user): ?>
-					<span><?= escape($user['login']) ?></span>
-					<button id="logout-button">Выйти</button>
-				<?php else: ?>
-					<a class="button" href="/login">Войти</a>
-				<?php endif; ?>
-			</div>
 		</div>
 	</header>
 	<main class="container" id="main">

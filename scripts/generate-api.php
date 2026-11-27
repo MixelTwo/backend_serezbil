@@ -157,7 +157,7 @@ function enumType(array $values, bool $url): string
 {
     foreach ($values as $value) {
         if ((!is_scalar($value) && $value !== null) || ($url && !is_string($value)))
-            throw new LogicException('enum должен содержать простые значения; в URL — только строки.');
+            throw new LogicException('enum должен содержать простые значения; в URL - только строки.');
     }
     return $values ? implode(' | ', array_map('literal', $values)) : 'never';
 }

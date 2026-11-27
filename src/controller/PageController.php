@@ -37,6 +37,7 @@ class PageController
 		return match ($path) {
 			'/' => new View('main', 'Игры и сеансы'),
 			'/about' => new View('about', 'О центре'),
+			'/rules' => new View('rules', 'Правила'),
 			default => new View('404', 'Нет такой страницы'),
 		};
 	}
