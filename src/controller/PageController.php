@@ -20,7 +20,7 @@ class PageController
 		$view = $this->selectView($path);
 		http_response_code($view->view === '404' ? 404 : 200);
 		header('Content-Type: text/html; charset=utf-8');
-		if ($method === 'HEAD' && $view->view !== 'auth') return;
+		if ($method === 'HEAD' && !in_array($view->view, ['auth', 'admin'], true)) return;
 
 		Session::start();
 		$user = Session::user(new User($this->db));
@@ -29,6 +29,13 @@ class PageController
 		if ($view->view === 'auth' && $user) {
 			header('Location: /', true, 302);
 			return;
+		}
+		if ($view->view === 'admin') {
+			if (!$user) {
+				header('Location: /login', true, 302);
+				return;
+			}
+			if ($user['role'] !== 'admin') throw new ApiException(403, 'access_denied', 'Недостаточно прав.');
 		}
 		if ($method !== 'HEAD') $view->render($user, $csrfToken);
 	}
@@ -43,6 +50,7 @@ class PageController
 			'/about' => new View('about', 'О центре'),
 			'/rules' => new View('rules', 'Правила'),
 			'/login' => new View('auth', 'Вход', ['mode' => 'login']),
+			'/admin' => new View('admin', 'Управление центром'),
 			'/register' => new View('auth', 'Регистрация', ['mode' => 'register']),
 			default => new View('404', 'Нет такой страницы'),
 		};

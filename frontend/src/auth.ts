@@ -36,11 +36,11 @@ export function initAuth(): void
         if (button.disabled) return;
         const data = new FormData(form);
         const body: AuthLoginBody = {
-            email: String(data.get("email")),
+            login: String(data.get("login")),
             password: String(data.get("password")),
         };
         void submit(button, () => form.dataset.mode === "register"
-            ? auth.register({ ...body, login: String(data.get("login")) })
+            ? auth.register({ ...body, email: String(data.get("email")) })
             : auth.login(body));
     });
 

@@ -13,4 +13,21 @@
 		<p>Весь сеанс только для вашей компании. Цена фиксирована в пределах допустимого числа участников.</p>
 	</section>
 </div>
-<p>Каталог и расписание уже скоро!</p>
+<section class="catalog">
+	<h2>Игры</h2>
+	<div id="games" class="catalog__games">
+		<p>Загрузка…</p>
+	</div>
+	<h2>Расписание</h2>
+	<form id="schedule-filter" class="filters">
+		<label>Игра<select name="game_id">
+				<option value="">Все игры</option>
+			</select></label>
+		<label>Дата<input type="date" name="date"></label>
+		<button>Показать</button>
+	</form>
+	<p class="muted">Время московское. Стоимость указана за место или за весь закрытый сеанс.</p>
+	<div id="sessions" class="session-list">
+		<p>Загрузка…</p>
+	</div>
+</section>

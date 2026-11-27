@@ -42,7 +42,7 @@ class ApiAuth extends ApiBase
 	#[DataContract(User::FIELDS)]
 	public function login(
 		#[DataContract([
-			'email' => ['email'],
+			'login' => ['text', 1, 100],
 			'password' => ['password'],
 		])]
 		array $body
@@ -51,9 +51,9 @@ class ApiAuth extends ApiBase
 		if (Session::user($users))
 			throw new ApiException(409, 'already_authenticated', 'Сначала выйдите из текущей учётной записи.');
 
-		$user = $users->authenticate($body['email'], $body['password']);
+		$user = $users->authenticate($body['login'], $body['password']);
 		if (!$user)
-			throw new ApiException(401, 'invalid_credentials', 'Неверный email или пароль.');
+			throw new ApiException(401, 'invalid_credentials', 'Неверный логин или пароль.');
 
 		Session::login($user['id']);
 		return $user;

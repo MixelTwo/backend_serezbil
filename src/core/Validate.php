@@ -35,9 +35,10 @@ final class Validate
     {
         if (
             !is_string($value) || !mb_check_encoding($value, 'UTF-8') || str_contains($value, "\0")
-            || mb_strlen($value) < $min || strlen($value) > 72
+            || mb_strlen($value) < $min
         )
-            self::fail("Поле {$field}: не менее {$min} символов, не более 72 байт.");
+            self::fail("Пароль должен содержать не менее {$min} символов и не содержать недопустимых символов.");
+        if (strlen($value) > 72) self::fail("Пароль слишком длинный. Выберите более короткий пароль.");
         return $value;
     }
 

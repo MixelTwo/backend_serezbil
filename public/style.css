@@ -183,3 +183,96 @@ button:disabled {
 	color: #963b35;
 	background: #fcebea;
 }
+.muted {
+	color: #64748b;
+	font-size: .9rem;
+}
+.button--secondary {
+	background: #e7eef6;
+	color: var(--accent);
+}
+.catalog {
+	margin-top: 2rem;
+}
+.catalog__games {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+	gap: 1rem;
+	margin-bottom: 2rem;
+}
+.catalog__games article, .session-list article, .admin__list article, .editor {
+	background: white;
+	border: 1px solid var(--border);
+	border-radius: .75rem;
+	padding: 1rem;
+}
+.catalog__games article {
+	display: flex;
+	flex-direction: column;
+	align-items: start;
+}
+.catalog__games article button {
+	margin-top: auto;
+}
+.catalog__games h3, .session-list h3, .editor h3 {
+	margin: 0;
+}
+.session-list, .admin__list {
+	display: grid;
+	gap: .6rem;
+}
+.session-list article, .admin__list article {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	flex-wrap: wrap;
+}
+.session-list article p, .admin__list article p {
+	margin: .25rem 0 0;
+	color: #64748b;
+	font-size: .9rem;
+}
+.filters, .editor__actions, .admin__nav {
+	display: flex;
+	align-items: end;
+	gap: .75rem;
+	flex-wrap: wrap;
+}
+.filters label, .editor label {
+	display: grid;
+	gap: .3rem;
+}
+.filters label {
+	flex: 1 1 160px;
+}
+.filters input, .filters select, .editor input:not([type="checkbox"]), .editor select, .editor textarea {
+	width: 100%;
+	min-width: 0;
+	border: 1px solid var(--border);
+	border-radius: .5rem;
+	padding: .6rem .75rem;
+	background: white;
+	color: inherit;
+}
+.admin__section {
+	margin-top: 2rem;
+}
+.editor {
+	display: grid;
+	gap: 1rem;
+	margin-top: 1rem;
+}
+.editor__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+	gap: .75rem;
+}
+.editor .editor__check {
+	display: flex;
+	align-items: center;
+	gap: .5rem;
+}
+.editor p {
+	margin: 0;
+}

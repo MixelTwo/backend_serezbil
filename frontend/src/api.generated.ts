@@ -26,7 +26,7 @@ export interface AuthRegisterResponse
 
 export interface AuthLoginBody
 {
-    email: string;
+    login: string;
     password: string;
 }
 
@@ -36,6 +36,244 @@ export interface AuthLoginResponse
     login: string;
     email: string;
     role: "user" | "admin";
+}
+
+export interface GamesListResponseItem
+{
+    id: number;
+    title: string;
+    description: string;
+    booking_mode: "open" | "private";
+    duration_minutes: number;
+    min_players: number;
+    max_players: number;
+    default_price_minor: number;
+    is_active: boolean;
+}
+
+export type GamesListResponse = GamesListResponseItem[];
+
+export interface GamesAdminListResponseItem
+{
+    id: number;
+    title: string;
+    description: string;
+    booking_mode: "open" | "private";
+    duration_minutes: number;
+    min_players: number;
+    max_players: number;
+    default_price_minor: number;
+    is_active: boolean;
+}
+
+export type GamesAdminListResponse = GamesAdminListResponseItem[];
+
+export interface GamesCreateBody
+{
+    title: string;
+    description: string;
+    booking_mode: "open" | "private";
+    duration_minutes: number;
+    min_players: number;
+    max_players: number;
+    default_price_minor: number;
+    is_active: boolean;
+}
+
+export interface GamesCreateResponse
+{
+    id: number;
+    title: string;
+    description: string;
+    booking_mode: "open" | "private";
+    duration_minutes: number;
+    min_players: number;
+    max_players: number;
+    default_price_minor: number;
+    is_active: boolean;
+}
+
+export interface GamesUpdateParams
+{
+    id: number;
+}
+
+export interface GamesUpdateBody
+{
+    title: string;
+    description: string;
+    booking_mode: "open" | "private";
+    duration_minutes: number;
+    min_players: number;
+    max_players: number;
+    default_price_minor: number;
+    is_active: boolean;
+}
+
+export interface GamesUpdateResponse
+{
+    id: number;
+    title: string;
+    description: string;
+    booking_mode: "open" | "private";
+    duration_minutes: number;
+    min_players: number;
+    max_players: number;
+    default_price_minor: number;
+    is_active: boolean;
+}
+
+export interface ZonesListResponseItem
+{
+    id: number;
+    name: string;
+    capacity: number;
+    is_active: boolean;
+}
+
+export type ZonesListResponse = ZonesListResponseItem[];
+
+export interface ZonesCreateBody
+{
+    name: string;
+    capacity: number;
+    is_active: boolean;
+}
+
+export interface ZonesCreateResponse
+{
+    id: number;
+    name: string;
+    capacity: number;
+    is_active: boolean;
+}
+
+export interface ZonesUpdateParams
+{
+    id: number;
+}
+
+export interface ZonesUpdateBody
+{
+    name: string;
+    capacity: number;
+    is_active: boolean;
+}
+
+export interface ZonesUpdateResponse
+{
+    id: number;
+    name: string;
+    capacity: number;
+    is_active: boolean;
+}
+
+export interface SessionsListQuery
+{
+    game_id?: number;
+    date?: string;
+}
+
+export interface SessionsListResponseItem
+{
+    id: number;
+    game_id: number;
+    zone_id: number;
+    game_title: string;
+    zone_name: string;
+    starts_at: string;
+    ends_at: string;
+    booking_mode: "open" | "private";
+    min_players: number;
+    capacity: number;
+    price_minor: number;
+    status: "active" | "cancelled";
+    available: number;
+}
+
+export type SessionsListResponse = SessionsListResponseItem[];
+
+export interface SessionsAdminListQuery
+{
+    game_id?: number;
+    date?: string;
+}
+
+export interface SessionsAdminListResponseItem
+{
+    id: number;
+    game_id: number;
+    zone_id: number;
+    game_title: string;
+    zone_name: string;
+    starts_at: string;
+    ends_at: string;
+    booking_mode: "open" | "private";
+    min_players: number;
+    capacity: number;
+    price_minor: number;
+    status: "active" | "cancelled";
+    available: number;
+}
+
+export type SessionsAdminListResponse = SessionsAdminListResponseItem[];
+
+export interface SessionsCreateBody
+{
+    game_id: number;
+    zone_id: number;
+    starts_at: string;
+}
+
+export interface SessionsCreateResponse
+{
+    id: number;
+    game_id: number;
+    zone_id: number;
+    game_title: string;
+    zone_name: string;
+    starts_at: string;
+    ends_at: string;
+    booking_mode: "open" | "private";
+    min_players: number;
+    capacity: number;
+    price_minor: number;
+    status: "active" | "cancelled";
+    available: number;
+}
+
+export interface SessionsUpdateParams
+{
+    id: number;
+}
+
+export interface SessionsUpdateBody
+{
+    game_id: number;
+    zone_id: number;
+    starts_at: string;
+}
+
+export interface SessionsUpdateResponse
+{
+    id: number;
+    game_id: number;
+    zone_id: number;
+    game_title: string;
+    zone_name: string;
+    starts_at: string;
+    ends_at: string;
+    booking_mode: "open" | "private";
+    min_players: number;
+    capacity: number;
+    price_minor: number;
+    status: "active" | "cancelled";
+    available: number;
+}
+
+export interface SessionsCancelParams
+{
+    id: number;
 }
 
 export const auth = {
@@ -50,4 +288,46 @@ export const auth = {
 
     logout: () =>
         api<unknown>("/auth/logout", { method: "POST" }),
+};
+
+export const games = {
+    list: () =>
+        api<GamesListResponse>("/games"),
+
+    adminList: () =>
+        api<GamesAdminListResponse>("/games/admin"),
+
+    create: (body: GamesCreateBody) =>
+        api<GamesCreateResponse>("/games", { method: "POST", body }),
+
+    update: (params: GamesUpdateParams, body: GamesUpdateBody) =>
+        api<GamesUpdateResponse>("/games/" + encodeURIComponent(params.id) + "", { method: "PUT", body }),
+};
+
+export const zones = {
+    list: () =>
+        api<ZonesListResponse>("/zones"),
+
+    create: (body: ZonesCreateBody) =>
+        api<ZonesCreateResponse>("/zones", { method: "POST", body }),
+
+    update: (params: ZonesUpdateParams, body: ZonesUpdateBody) =>
+        api<ZonesUpdateResponse>("/zones/" + encodeURIComponent(params.id) + "", { method: "PUT", body }),
+};
+
+export const sessions = {
+    list: (query?: SessionsListQuery) =>
+        api<SessionsListResponse>("/sessions", { query: { ...query } }),
+
+    adminList: (query?: SessionsAdminListQuery) =>
+        api<SessionsAdminListResponse>("/sessions/admin", { query: { ...query } }),
+
+    create: (body: SessionsCreateBody) =>
+        api<SessionsCreateResponse>("/sessions", { method: "POST", body }),
+
+    update: (params: SessionsUpdateParams, body: SessionsUpdateBody) =>
+        api<SessionsUpdateResponse>("/sessions/" + encodeURIComponent(params.id) + "", { method: "PUT", body }),
+
+    cancel: (params: SessionsCancelParams) =>
+        api<unknown>("/sessions/" + encodeURIComponent(params.id) + "/cancel", { method: "POST" }),
 };

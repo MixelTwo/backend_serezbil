@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/controller/api/ApiAuth.php';
 require_once dirname(__DIR__) . '/controller/api/ApiGames.php';
+require_once dirname(__DIR__) . '/controller/api/ApiZones.php';
+require_once dirname(__DIR__) . '/controller/api/ApiSessions.php';
 
 class Router
 {
@@ -12,6 +14,8 @@ class Router
 		return array_merge(
 			ApiAuth::getRoutes(),
 			ApiGames::getRoutes(),
+			ApiZones::getRoutes(),
+			ApiSessions::getRoutes(),
 		);
 	}
 

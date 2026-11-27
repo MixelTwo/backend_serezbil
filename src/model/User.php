@@ -28,10 +28,10 @@ class User
 		return $query->fetch() ?: null;
 	}
 
-	public function authenticate(string $email, string $password): ?array
+	public function authenticate(string $login, string $password): ?array
 	{
-		$query = $this->db->prepare('SELECT id, login, email, role, password_hash FROM users WHERE email = ?');
-		$query->execute([$email]);
+		$query = $this->db->prepare('SELECT id, login, email, role, password_hash FROM users WHERE login = ?');
+		$query->execute([$login]);
 		$user = $query->fetch();
 		// чтобы по времени вычисления не подбирали
 		$hash = $user['password_hash'] ?? '$2y$12$Y5sHBJAwgyQgWxIrlcjVke2955ffPY7cFIVCmBPFh8YxwStuqzHbu';
