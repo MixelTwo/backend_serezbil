@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../src/api/routes.php';
+require_once __DIR__ . '/../src/core/Router.php';
 
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') == __FILE__) {
     $file = __DIR__ . '/../frontend/src/api.generated.ts';
     try {
-        $output = generateApi(apiRoutes());
+        $output = generateApi(Router::apiRoutes());
         if (file_put_contents($file, $output) == false)
             throw new RuntimeException('Не удалось записать ' . $file);
         echo "Generated frontend/src/api.generated.ts\n";

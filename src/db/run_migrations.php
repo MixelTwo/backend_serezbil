@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/DB.php';
+require_once dirname(__DIR__) . '/core/DB.php';
 
 const MIGRATION_LOCK_ID = 4202601;
 $appEnv = getenv('APP_ENV') ?: 'prod';

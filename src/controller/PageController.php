@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-require_once dirname(__DIR__) . '/utils.php';
-require_once dirname(__DIR__) . '/Session.php';
+require_once dirname(__DIR__) . '/core/utils.php';
+require_once dirname(__DIR__) . '/core/Session.php';
+require_once dirname(__DIR__) . '/view/View.php';
 
 class PageController
 {
@@ -22,10 +23,10 @@ class PageController
 		if ($method === 'HEAD') return;
 
 		Session::start();
-		$user = Session::user($this->db);
+		$user = Session::user(new User($this->db));
 		$csrfToken = Session::csrfToken();
 		session_write_close();
-		require dirname(__DIR__) . '/layout.php';
+		$view->render($user, $csrfToken);
 	}
 
 	private function selectView(string $path): View
@@ -39,13 +40,4 @@ class PageController
 			default => new View('404', 'Нет такой страницы'),
 		};
 	}
-}
-
-class View
-{
-	public function __construct(
-		public readonly string $view,
-		public readonly string $title,
-		public readonly array $params = [],
-	) {}
 }

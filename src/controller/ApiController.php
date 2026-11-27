@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-require_once dirname(__DIR__) . '/Validate.php';
-require_once dirname(__DIR__) . '/Session.php';
-require_once dirname(__DIR__) . '/api/routes.php';
+require_once dirname(__DIR__) . '/core/Validate.php';
+require_once dirname(__DIR__) . '/core/Session.php';
+require_once dirname(__DIR__) . '/core/Router.php';
 
 class ApiController
 {
@@ -13,7 +13,7 @@ class ApiController
 	public function run(string $path, string $method): void
 	{
 		header('Cache-Control: no-store');
-		$matched = $this->matchRoute(substr($path, 4));
+		$matched = Router::match(substr($path, 4), Router::apiRoutes());
 		if (!$matched) throw new ApiException(404, 'route_not_found', 'Маршрут не найден.');
 
 		$allow = array_keys($matched);
@@ -36,7 +36,7 @@ class ApiController
 		[$route, $params] = $operation;
 		Session::start();
 		header('X-CSRF-Token: ' . Session::csrfToken());
-		if (!$route->is_public && !Session::user($this->db))
+		if (!$route->is_public && !Session::user(new User($this->db)))
 			throw new ApiException(401, 'authentication_required', 'Для этого действия необходимо войти.');
 		if (!in_array($method, ['GET', 'HEAD'], true)) Session::checkCsrf();
 
@@ -62,22 +62,6 @@ class ApiController
 		header('X-CSRF-Token: ' . Session::csrfToken());
 		session_write_close();
 		$this->sendJson($res, $method);
-	}
-
-	private function matchRoute(string $path): array
-	{
-		$routes = apiRoutes();
-
-		$matched = [];
-		foreach ($routes as $route) {
-			$regex = preg_replace('/\{([a-z_]+)\}/', '(?P<$1>[^/]+)', $route->template);
-			if (preg_match('#^' . $regex . '$#D', $path, $matches)) {
-				$params = array_filter($matches, 'is_string', ARRAY_FILTER_USE_KEY);
-				$matched[$route->method] = [$route, array_map('rawurldecode', $params)];
-			}
-		}
-
-		return $matched;
 	}
 
 	private function readBody(): stdClass | array

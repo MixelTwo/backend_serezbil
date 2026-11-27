@@ -3,10 +3,11 @@
 declare(strict_types=1);
 ob_start();
 
-require_once __DIR__ . '/db/DB.php';
-require_once __DIR__ . '/ApiException.php';
+require_once __DIR__ . '/core/DB.php';
+require_once __DIR__ . '/core/ApiException.php';
 require_once __DIR__ . '/controller/ApiController.php';
 require_once __DIR__ . '/controller/PageController.php';
+require_once __DIR__ . '/view/View.php';
 
 $path = explode('?', $_SERVER['REQUEST_URI'], 2)[0] ?: '/';
 $is_api_request = $path == '/api' || str_starts_with($path, '/api/');
@@ -35,20 +36,6 @@ function write_error(bool $is_api_request, int $status, string $msg, string $cod
 			echo json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
 	} else {
 		header('Content-Type: text/html; charset=utf-8');
-		$title = match ($status) {
-			400 => 'Некорректный запрос',
-			401 => 'Необходим вход',
-			403 => 'Доступ запрещён',
-			404 => 'Не найдено',
-			405 => 'Метод не поддерживается',
-			409 => 'Конфликт состояния',
-			413 => 'Слишком большое тело запроса',
-			415 => 'Неверный формат',
-			422 => 'Ошибка проверки данных',
-			501 => 'Не реализовано',
-			default => 'Ошибка сервера'
-		};
-		if ($_SERVER['REQUEST_METHOD'] !== 'HEAD')
-			echo '<!doctype html><html lang="ru"><meta charset="utf-8"><title>Ошибка</title><h1>Ошибка ' . $status . '</h1><p>' . $title . '</p></html>';
+		if ($_SERVER['REQUEST_METHOD'] !== 'HEAD') View::renderError($status);
 	}
 }
