@@ -141,3 +141,45 @@ button:disabled {
 	border-radius: .5rem;
 	padding: .8rem 1rem;
 }
+
+.auth {
+	max-width: 420px;
+	margin-inline: auto;
+	padding: clamp(1.25rem, 4vw, 2rem);
+	background: white;
+	border: 1px solid var(--border);
+	border-radius: .75rem;
+}
+.auth h1 {
+	font-size: 1.8rem;
+}
+.auth form, .auth label {
+	display: grid;
+	gap: .4rem;
+}
+.auth form {
+	gap: 1rem;
+}
+.auth input {
+	width: 100%;
+	min-width: 0;
+	padding: .6rem .75rem;
+	border: 1px solid var(--border);
+	border-radius: .5rem;
+	color: inherit;
+}
+.auth input:focus {
+	outline: 2px solid var(--accent);
+	outline-offset: 1px;
+}
+.auth small {
+	color: #64748b;
+}
+.auth > p:last-child {
+	margin-bottom: 0;
+}
+#global-message:not([hidden]) {
+	margin-bottom: 1rem;
+	color: #963b35;
+	background: #fcebea;
+}

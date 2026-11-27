@@ -1,3 +1,3 @@
-import { config } from "./config.js";
+import { initAuth } from "./auth.js";
 
-console.log(config);
+initAuth();

@@ -1,10 +1,6 @@
-export interface User
-{
-    id: number;
-    login: string;
-    email: string;
-    role: "user" | "admin";
-}
+import type { AuthGetAuthSessionResponse } from "./api.generated.js";
+
+export type User = AuthGetAuthSessionResponse;
 
 interface AppConfig
 {

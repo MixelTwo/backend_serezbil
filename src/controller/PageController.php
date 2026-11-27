@@ -20,13 +20,17 @@ class PageController
 		$view = $this->selectView($path);
 		http_response_code($view->view === '404' ? 404 : 200);
 		header('Content-Type: text/html; charset=utf-8');
-		if ($method === 'HEAD') return;
+		if ($method === 'HEAD' && $view->view !== 'auth') return;
 
 		Session::start();
 		$user = Session::user(new User($this->db));
 		$csrfToken = Session::csrfToken();
 		session_write_close();
-		$view->render($user, $csrfToken);
+		if ($view->view === 'auth' && $user) {
+			header('Location: /', true, 302);
+			return;
+		}
+		if ($method !== 'HEAD') $view->render($user, $csrfToken);
 	}
 
 	private function selectView(string $path): View
@@ -38,6 +42,8 @@ class PageController
 			'/' => new View('main', 'Игры и сеансы'),
 			'/about' => new View('about', 'О центре'),
 			'/rules' => new View('rules', 'Правила'),
+			'/login' => new View('auth', 'Вход', ['mode' => 'login']),
+			'/register' => new View('auth', 'Регистрация', ['mode' => 'register']),
 			default => new View('404', 'Нет такой страницы'),
 		};
 	}

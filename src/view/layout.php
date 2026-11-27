@@ -39,6 +39,15 @@ $config = ['page' => $page, 'user' => $user ?? null, 'params' => $params];
 				<a href="/about.html">О центре</a>
 				<a href="/rules.html">Правила</a>
 			</nav>
+			<div class="header__account">
+				<?php if ($user): ?>
+					<span><?= escape($user['login']) ?><?= $user['role'] === 'admin' ? ' (админ)' : '' ?></span>
+					<button type="button" id="logout">Выйти</button>
+				<?php else: ?>
+					<a href="/login">Войти</a>
+					<a class="button" href="/register">Регистрация</a>
+				<?php endif; ?>
+			</div>
 		</div>
 	</header>
 	<main class="container" id="main">

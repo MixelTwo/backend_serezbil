@@ -10,6 +10,7 @@ class Session
 	public static function start(): void
 	{
 		if (session_status() !== PHP_SESSION_ACTIVE && !session_start([
+			'cache_limiter' => '',
 			'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
 		])) throw new RuntimeException('Не удалось открыть сессию.');
 		$_SESSION['csrf_token'] ??= bin2hex(random_bytes(32));
@@ -25,13 +26,13 @@ class Session
 
 	public static function login(int $userId): void
 	{
-		session_regenerate_id(true);
+		if (!session_regenerate_id(true)) throw new RuntimeException('Не удалось обновить сессию.');
 		$_SESSION = ['user_id' => $userId, 'csrf_token' => bin2hex(random_bytes(32))];
 	}
 
 	public static function logout(): void
 	{
-		session_regenerate_id(true);
+		if (!session_regenerate_id(true)) throw new RuntimeException('Не удалось обновить сессию.');
 		$_SESSION = ['csrf_token' => bin2hex(random_bytes(32))];
 	}
 

@@ -36,8 +36,13 @@ class ApiController
 		[$route, $params] = $operation;
 		Session::start();
 		header('X-CSRF-Token: ' . Session::csrfToken());
-		if (!$route->is_public && !Session::user(new User($this->db)))
-			throw new ApiException(401, 'authentication_required', 'Для этого действия необходимо войти.');
+		if (!$route->is_public || $route->is_admin) {
+			$user = Session::user(new User($this->db));
+			if (!$user)
+				throw new ApiException(401, 'authentication_required', 'Для этого действия необходимо войти.');
+			if ($route->is_admin && $user['role'] !== 'admin')
+				throw new ApiException(403, 'access_denied', 'Недостаточно прав для этого действия.');
+		}
 		if (!in_array($method, ['GET', 'HEAD'], true)) Session::checkCsrf();
 
 		$args = [];

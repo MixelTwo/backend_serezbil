@@ -18,5 +18,6 @@ class Route
 		public string $template,
 		public string $method = 'GET',
 		public bool $is_public = false,
+		public bool $is_admin = false,
 	) {}
 }
