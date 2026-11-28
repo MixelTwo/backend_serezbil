@@ -38,4 +38,11 @@ class ApiGames extends ApiBase
 	): array {
 		return (new Game($this->db))->save($body, $params['id']);
 	}
+
+	#[Route('/{id}/image', method: 'POST', is_admin: true)]
+	#[DataContract(Game::FIELDS)]
+	public function uploadImage(#[DataContract(['id' => ['integer', 1, 2147483647]])] array $params): array
+	{
+		return (new Game($this->db))->uploadImage($params['id'], $_FILES['image'] ?? null);
+	}
 }

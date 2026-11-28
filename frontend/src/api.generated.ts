@@ -49,6 +49,8 @@ export interface GamesListResponseItem
     max_players: number;
     default_price_minor: number;
     is_active: boolean;
+    image_filename?: string;
+    image_url?: string;
 }
 
 export type GamesListResponse = GamesListResponseItem[];
@@ -64,6 +66,8 @@ export interface GamesAdminListResponseItem
     max_players: number;
     default_price_minor: number;
     is_active: boolean;
+    image_filename?: string;
+    image_url?: string;
 }
 
 export type GamesAdminListResponse = GamesAdminListResponseItem[];
@@ -91,6 +95,8 @@ export interface GamesCreateResponse
     max_players: number;
     default_price_minor: number;
     is_active: boolean;
+    image_filename?: string;
+    image_url?: string;
 }
 
 export interface GamesUpdateParams
@@ -121,6 +127,28 @@ export interface GamesUpdateResponse
     max_players: number;
     default_price_minor: number;
     is_active: boolean;
+    image_filename?: string;
+    image_url?: string;
+}
+
+export interface GamesUploadImageParams
+{
+    id: number;
+}
+
+export interface GamesUploadImageResponse
+{
+    id: number;
+    title: string;
+    description: string;
+    booking_mode: "open" | "private";
+    duration_minutes: number;
+    min_players: number;
+    max_players: number;
+    default_price_minor: number;
+    is_active: boolean;
+    image_filename?: string;
+    image_url?: string;
 }
 
 export interface ZonesListResponseItem
@@ -302,6 +330,9 @@ export const games = {
 
     update: (params: GamesUpdateParams, body: GamesUpdateBody) =>
         api<GamesUpdateResponse>("/games/" + encodeURIComponent(params.id) + "", { method: "PUT", body }),
+
+    uploadImage: (params: GamesUploadImageParams) =>
+        api<GamesUploadImageResponse>("/games/" + encodeURIComponent(params.id) + "/image", { method: "POST" }),
 };
 
 export const zones = {

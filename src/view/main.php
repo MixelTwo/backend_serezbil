@@ -24,7 +24,10 @@
 				<option value="">Все игры</option>
 			</select></label>
 		<label>Дата<input type="date" name="date"></label>
-		<button>Показать</button>
+		<div class="filters__actions">
+			<button>Показать</button>
+			<button type="button" id="schedule-reset" class="button--secondary">Сбросить</button>
+		</div>
 	</form>
 	<p class="muted">Время московское. Стоимость указана за место или за весь закрытый сеанс.</p>
 	<div id="sessions" class="session-list">

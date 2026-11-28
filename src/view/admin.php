@@ -11,15 +11,27 @@
 	<form method="post" class="editor" id="game-form">
 		<h3>Новая игра</h3>
 		<input type="hidden" name="id">
+		<input type="hidden" name="image_url">
 		<label>Название<input name="title" maxlength="120" required></label>
 		<label>Описание<textarea name="description" maxlength="5000" rows="3" required></textarea></label>
 		<div class="editor__grid">
-			<label>Режим<select name="booking_mode"><option value="open">Открытый</option><option value="private">Закрытый</option></select></label>
-			<label>Длительность, мин.<input name="duration_minutes" type="number" min="10" max="240" value="60" required></label>
-			<label>Минимум игроков<input name="min_players" type="number" min="1" max="100" value="1" required></label>
-			<label>Максимум игроков<input name="max_players" type="number" min="1" max="100" value="8" required></label>
-			<label>Цена, ₽<input name="price" type="number" min="0.01" max="100000" step="0.01" required></label>
+			<label>
+				<span>Режим</span>
+				<select name="booking_mode">
+					<option value="open">Открытый</option>
+					<option value="private">Закрытый</option>
+				</select>
+			</label>
+			<label><span>Длительность, мин.</span><input name="duration_minutes" type="number" min="10" max="240" value="60" required></label>
+			<label><span>Минимум игроков</span><input name="min_players" type="number" min="1" max="100" value="1" required></label>
+			<label><span>Максимум игроков</span><input name="max_players" type="number" min="1" max="100" value="8" required></label>
+			<label><span>Цена, ₽</span><input name="price" type="number" min="0.01" max="100000" step="0.01" required></label>
 		</div>
+		<label>Изображение<input name="image" type="file" accept="image/png,image/jpeg,image/webp"></label>
+		<div class="editor__preview" id="game-image-preview" hidden>
+			<img src="" alt="">
+		</div>
+		<p class="muted">Можно загрузить PNG, JPG или WEBP.</p>
 		<label class="editor__check"><input type="checkbox" name="is_active" checked> Активна</label>
 		<div class="editor__actions"><button>Сохранить</button><button type="reset" class="button--secondary">Новая игра</button></div>
 	</form>

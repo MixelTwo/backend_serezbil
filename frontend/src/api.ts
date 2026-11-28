@@ -2,12 +2,14 @@ import { csrf } from "./config.js";
 
 type QueryValue = string | number | boolean;
 
+type ApiBody = unknown | FormData;
+
 export type Query = Record<string, QueryValue | QueryValue[] | null | undefined>;
 
 interface ApiOptions
 {
     method?: string;
-    body?: unknown;
+    body?: ApiBody;
     query?: Query;
 }
 
@@ -42,7 +44,7 @@ export async function api<T = unknown>(path: string, options: ApiOptions = {}): 
 
     const headers = new Headers({ Accept: "application/json" });
     if (!["GET", "HEAD", "OPTIONS"].includes(method)) headers.set("X-CSRF-Token", csrf.content);
-    if (body !== undefined) headers.set("Content-Type", "application/json");
+    if (body !== undefined && !(body instanceof FormData)) headers.set("Content-Type", "application/json");
 
     let response: Response;
     try
@@ -50,7 +52,7 @@ export async function api<T = unknown>(path: string, options: ApiOptions = {}): 
         response = await fetch(url, {
             method,
             headers,
-            body: body === undefined ? undefined : JSON.stringify(body),
+            body: body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body),
         });
     }
     catch

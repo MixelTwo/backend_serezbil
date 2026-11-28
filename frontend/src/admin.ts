@@ -1,11 +1,12 @@
+import { api } from "./api.js";
 import { games, zones, sessions, type GamesCreateBody, type ZonesCreateBody, type SessionsCreateBody } from "./api.generated.js";
 import { money, moscowDate, node } from "./catalog.js";
 
 export function initAdmin(): void
 {
-    const gameForm = document.querySelector<HTMLFormElement>("#game-form");
-    const zoneForm = document.querySelector<HTMLFormElement>("#zone-form");
-    const sessionForm = document.querySelector<HTMLFormElement>("#session-form");
+    const gameForm = document.querySelector<HTMLFormElement>("#game-form")!;
+    const zoneForm = document.querySelector<HTMLFormElement>("#zone-form")!;
+    const sessionForm = document.querySelector<HTMLFormElement>("#session-form")!;
     if (!gameForm || !zoneForm || !sessionForm) return;
 
     const gameList = document.querySelector<HTMLElement>("#admin-game-list")!;
@@ -13,6 +14,10 @@ export function initAdmin(): void
     const sessionList = document.querySelector<HTMLElement>("#admin-session-list")!;
     const gameSelect = sessionForm.elements.namedItem("game_id") as HTMLSelectElement;
     const zoneSelect = sessionForm.elements.namedItem("zone_id") as HTMLSelectElement;
+    const imageField = gameForm.elements.namedItem("image") as HTMLInputElement;
+    const imageUrlField = gameForm.elements.namedItem("image_url") as HTMLInputElement;
+    const imagePreview = document.querySelector<HTMLElement>("#game-image-preview")!;
+    const imagePreviewTag = imagePreview.querySelector("img")!;
     const message = document.querySelector<HTMLElement>("#global-message")!;
     let busy = false;
 
@@ -23,14 +28,26 @@ export function initAdmin(): void
         message.scrollIntoView({ block: "center" });
     }
 
+    function updatePreview(src = ""): void
+    {
+        imagePreview.hidden = !src;
+        imagePreviewTag.src = src;
+    }
+
     function setForm(form: HTMLFormElement, title: string, values: Record<string, string | number | boolean>): void
     {
         form.querySelector("h3")!.textContent = title;
         for (const [key, value] of Object.entries(values))
         {
-            const field = form.elements.namedItem(key) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+            const field = form.elements.namedItem(key) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null;
+            if (!field) continue;
             if (field instanceof HTMLInputElement && field.type === "checkbox") field.checked = Boolean(value);
             else field.value = String(value);
+        }
+        if (form === gameForm)
+        {
+            imageField.value = "";
+            updatePreview(String(values.image_url ?? ""));
         }
         form.scrollIntoView({ block: "start" });
     }
@@ -39,13 +56,23 @@ export function initAdmin(): void
     {
         const button = node("button", "Изменить");
         button.className = "button--secondary";
+        button.type = "button";
         button.addEventListener("click", () => { if (!busy) action(); });
         return button;
     }
 
-    function row(title: string, description: string, ...buttons: HTMLButtonElement[]): HTMLElement
+    function row(title: string, description: string, imageUrl = "", ...buttons: HTMLButtonElement[]): HTMLElement
     {
         const item = node("article");
+        if (imageUrl)
+        {
+            const preview = document.createElement("img");
+            preview.src = imageUrl;
+            preview.alt = title;
+            preview.loading = "lazy";
+            preview.className = "admin__thumb";
+            item.append(preview);
+        }
         const info = node("div");
         info.append(node("strong", title), node("p", description));
         const actions = node("div");
@@ -75,17 +102,23 @@ export function initAdmin(): void
         updateOptions(zoneSelect, activeZones.map(zone => ({ id: zone.id, label: zone.name })));
         for (const game of gameItems ?? [])
         {
-            const edit = editButton(() => setForm(gameForm!, `Игра #${game.id}`, {
+            const edit = editButton(() => setForm(gameForm, `Игра #${game.id}`, {
                 id: game.id, title: game.title, description: game.description, booking_mode: game.booking_mode,
                 duration_minutes: game.duration_minutes, min_players: game.min_players, max_players: game.max_players,
-                price: game.default_price_minor / 100, is_active: game.is_active,
+                price: game.default_price_minor / 100, is_active: game.is_active, image_url: game.image_url ?? "",
             }));
-            gameList.append(row(game.title, `${game.is_active ? "Активна" : "Неактивна"} · ${game.booking_mode === "open" ? "Открытая" : "Закрытая"} · ${game.duration_minutes} мин. · ${money(game.default_price_minor)}`, edit));
+            gameList.append(row(
+                game.title,
+                `${game.is_active ? "Активна" : "Неактивна"} · ${game.booking_mode === "open" ? "Открытая" : "Закрытая"} · ${game.duration_minutes} мин. · ${money(game.default_price_minor)}`,
+                game.image_url ?? "",
+                edit,
+            ));
         }
         for (const zone of zoneItems ?? [])
         {
             zoneList.append(row(zone.name, `${zone.is_active ? "Активен" : "Неактивен"} · Вместимость: ${zone.capacity}`,
-                editButton(() => setForm(zoneForm!, `Зал #${zone.id}`, { id: zone.id, name: zone.name, capacity: zone.capacity, is_active: zone.is_active }))));
+                "",
+                editButton(() => setForm(zoneForm, `Зал #${zone.id}`, { id: zone.id, name: zone.name, capacity: zone.capacity, is_active: zone.is_active }))));
         }
         for (const session of sessionItems ?? [])
         {
@@ -95,28 +128,28 @@ export function initAdmin(): void
             {
                 const edit = editButton(() =>
                 {
-                    // datetime-local хранит московское время, независимо от часового пояса браузера.
                     const parts = new Intl.DateTimeFormat("sv-SE", {
                         year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
                         timeZone: "Europe/Moscow", hourCycle: "h23",
                     }).format(new Date(session.starts_at)).replace(" ", "T");
-                    setForm(sessionForm!, `Сеанс #${session.id}`, { id: session.id, game_id: session.game_id, zone_id: session.zone_id, starts_at: parts });
+                    setForm(sessionForm, `Сеанс #${session.id}`, { id: session.id, game_id: session.game_id, zone_id: session.zone_id, starts_at: parts });
                 });
                 actions.push(edit);
                 const cancel = node("button", "Отменить");
+                cancel.type = "button";
                 cancel.className = "button--secondary";
                 cancel.addEventListener("click", () =>
                 {
                     if (!busy && confirm("Отменить этот сеанс?")) void run(async () =>
                     {
                         await sessions.cancel({ id: session.id });
-                        sessionForm!.reset();
+                        sessionForm.reset();
                     });
                 });
                 actions.push(cancel);
             }
             const status = session.status === "cancelled" ? "Отменён" : future ? "Активен" : "Начался или завершён";
-            sessionList.append(row(`${session.game_title} · ${session.zone_name}`, `${moscowDate(session.starts_at)} · ${status} · ${money(session.price_minor)}`, ...actions));
+            sessionList.append(row(`${session.game_title} · ${session.zone_name}`, `${moscowDate(session.starts_at)} · ${status} · ${money(session.price_minor)}`, "", ...actions));
         }
         for (const list of [gameList, zoneList, sessionList])
             if (!list.childElementCount) list.append(node("p", "Нет записей."));
@@ -134,12 +167,35 @@ export function initAdmin(): void
         finally { busy = false; buttons.forEach(button => button.disabled = false); }
     }
 
+    async function saveGame(data: FormData, id: number): Promise<void>
+    {
+        const body: GamesCreateBody = {
+            title: String(data.get("title")), description: String(data.get("description")),
+            booking_mode: data.get("booking_mode") === "private" ? "private" : "open",
+            duration_minutes: Number(data.get("duration_minutes")), min_players: Number(data.get("min_players")),
+            max_players: Number(data.get("max_players")), default_price_minor: Math.round(Number(data.get("price")) * 100),
+            is_active: data.has("is_active"),
+        };
+        const game = id ? await games.update({ id }, body) : await games.create(body);
+        const file = imageField.files?.[0];
+        if (!file) return;
+        const upload = new FormData();
+        upload.set("image", file);
+        await api(`/games/${game!.id}/image`, { method: "POST", body: upload });
+    }
+
     function bind(form: HTMLFormElement, title: string, save: (data: FormData, id: number) => Promise<unknown>): void
     {
         form.addEventListener("reset", () =>
         {
             form.querySelector("h3")!.textContent = title;
             (form.elements.namedItem("id") as HTMLInputElement).value = "";
+            if (form === gameForm)
+            {
+                imageField.value = "";
+                imageUrlField.value = "";
+                updatePreview();
+            }
         });
         form.addEventListener("submit", event =>
         {
@@ -153,17 +209,14 @@ export function initAdmin(): void
         });
     }
 
-    bind(gameForm, "Новая игра", (data, id) =>
+    imageField.addEventListener("change", () =>
     {
-        const body: GamesCreateBody = {
-            title: String(data.get("title")), description: String(data.get("description")),
-            booking_mode: data.get("booking_mode") === "private" ? "private" : "open",
-            duration_minutes: Number(data.get("duration_minutes")), min_players: Number(data.get("min_players")),
-            max_players: Number(data.get("max_players")), default_price_minor: Math.round(Number(data.get("price")) * 100),
-            is_active: data.has("is_active"),
-        };
-        return id ? games.update({ id }, body) : games.create(body);
+        const file = imageField.files?.[0];
+        if (!file) updatePreview(imageUrlField.value);
+        else updatePreview(URL.createObjectURL(file));
     });
+
+    bind(gameForm, "Новая игра", saveGame);
     bind(zoneForm, "Новый зал", (data, id) =>
     {
         const body: ZonesCreateBody = { name: String(data.get("name")), capacity: Number(data.get("capacity")), is_active: data.has("is_active") };

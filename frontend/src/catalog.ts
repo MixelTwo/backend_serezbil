@@ -1,4 +1,4 @@
-import { games, sessions, type SessionsListQuery } from "./api.generated.js";
+import { games, sessions, type GamesListResponseItem, type SessionsListQuery } from "./api.generated.js";
 
 export const money = (minor: number) => new Intl.NumberFormat("ru-RU", {
     style: "currency", currency: "RUB", maximumFractionDigits: 2,
@@ -15,29 +15,52 @@ export function node<K extends keyof HTMLElementTagNameMap>(tag: K, text = ""): 
     return element;
 }
 
+function gameCard(game: GamesListResponseItem, onFilter: () => void): HTMLElement
+{
+    const card = node("article");
+    if (game.image_url)
+    {
+        const image = document.createElement("img");
+        image.src = game.image_url;
+        image.alt = game.title;
+        image.loading = "lazy";
+        card.append(image);
+    }
+    card.append(node("h3", game.title), node("p", game.description),
+        node("p", `${game.booking_mode === "open" ? "Открытая" : "Закрытая"} · ${game.duration_minutes} мин. · ${game.min_players}–${game.max_players} игроков`));
+    const filter = node("button", "Сеансы игры");
+    filter.type = "button";
+    filter.className = "button--secondary";
+    filter.addEventListener("click", onFilter);
+    card.append(filter);
+    return card;
+}
+
 export function initCatalog(): void
 {
-    const gameList = document.querySelector<HTMLElement>("#games");
-    const sessionList = document.querySelector<HTMLElement>("#sessions");
-    const form = document.querySelector<HTMLFormElement>("#schedule-filter");
+    const gameList = document.querySelector<HTMLElement>("#games")!;
+    const sessionList = document.querySelector<HTMLElement>("#sessions")!;
+    const form = document.querySelector<HTMLFormElement>("#schedule-filter")!;
     if (!gameList || !sessionList || !form) return;
 
     const select = form.elements.namedItem("game_id") as HTMLSelectElement;
     const date = form.elements.namedItem("date") as HTMLInputElement;
     const button = form.querySelector("button")!;
+    const reset = document.querySelector<HTMLButtonElement>("#schedule-reset");
 
     async function loadSessions(): Promise<void>
     {
         button.disabled = true;
-        sessionList!.replaceChildren(node("p", "Загрузка…"));
+        if (reset) reset.disabled = true;
+        sessionList.replaceChildren(node("p", "Загрузка…"));
         const query: SessionsListQuery = {};
         if (select.value) query.game_id = Number(select.value);
         if (date.value) query.date = date.value;
         try
         {
             const items = await sessions.list(query) ?? [];
-            sessionList!.replaceChildren();
-            if (!items.length) sessionList!.append(node("p", "Подходящих сеансов нет."));
+            sessionList.replaceChildren();
+            if (!items.length) sessionList.append(node("p", "Подходящих сеансов нет."));
             for (const item of items)
             {
                 const card = node("article");
@@ -50,14 +73,18 @@ export function initCatalog(): void
                         ? `Свободен · ${item.min_players}–${item.capacity} игроков`
                         : `Свободных мест: ${item.available} из ${item.capacity}`));
                 card.append(info, details);
-                sessionList!.append(card);
+                sessionList.append(card);
             }
         }
         catch (error)
         {
-            sessionList!.replaceChildren(node("p", error instanceof Error ? error.message : "Не удалось загрузить расписание."));
+            sessionList.replaceChildren(node("p", error instanceof Error ? error.message : "Не удалось загрузить расписание."));
         }
-        finally { button.disabled = false; }
+        finally
+        {
+            button.disabled = false;
+            if (reset) reset.disabled = false;
+        }
     }
 
     async function loadGames(): Promise<void>
@@ -65,32 +92,24 @@ export function initCatalog(): void
         try
         {
             const items = await games.list() ?? [];
-            gameList!.replaceChildren();
-            if (!items.length) gameList!.append(node("p", "Пока нет игр."));
+            gameList.replaceChildren();
+            if (!items.length) gameList.append(node("p", "Пока нет игр."));
             for (const game of items)
             {
                 select.add(new Option(game.title, String(game.id)));
-                const card = node("article");
-                card.append(node("h3", game.title), node("p", game.description),
-                    node("p", `${game.booking_mode === "open" ? "Открытая" : "Закрытая"} · ${game.duration_minutes} мин. · ${game.min_players}–${game.max_players} игроков`));
-                const filter = node("button", "Сеансы игры");
-                filter.type = "button";
-                filter.className = "button--secondary";
-                filter.addEventListener("click", () =>
+                gameList.append(gameCard(game, () =>
                 {
                     if (button.disabled) return;
                     select.value = String(game.id);
                     date.value = "";
-                    form!.scrollIntoView({ block: "start" });
+                    form.scrollIntoView({ block: "start" });
                     void loadSessions();
-                });
-                card.append(filter);
-                gameList!.append(card);
+                }));
             }
         }
         catch (error)
         {
-            gameList!.replaceChildren(node("p", error instanceof Error ? error.message : "Не удалось загрузить игры."));
+            gameList.replaceChildren(node("p", error instanceof Error ? error.message : "Не удалось загрузить игры."));
         }
     }
 
@@ -98,6 +117,13 @@ export function initCatalog(): void
     {
         event.preventDefault();
         if (!button.disabled) void loadSessions();
+    });
+    reset?.addEventListener("click", () =>
+    {
+        if (button.disabled) return;
+        select.value = "";
+        date.value = "";
+        void loadSessions();
     });
     void loadGames();
     void loadSessions();
