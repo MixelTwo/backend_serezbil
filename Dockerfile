@@ -8,7 +8,8 @@ RUN --mount=type=cache,target=/var/cache/apk \
     && docker-php-ext-install -j4 pdo_pgsql mbstring \
     && apk --cache-dir /var/cache/apk del .build-deps
 
-RUN mkdir -p /php_sessions && chown www-data:www-data /php_sessions
+COPY --chown=www-data:www-data public/uploads/ /uploads/
+RUN mkdir -p /php_sessions /uploads/games && chown -R www-data:www-data /php_sessions /uploads
 
 COPY ./src/php.ini /usr/local/etc/php/conf.d/app.ini
 COPY --chown=www-data:www-data ./src /app

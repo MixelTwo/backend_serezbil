@@ -1,4 +1,3 @@
-import { api } from "./api.js";
 import { games, zones, sessions, type GamesCreateBody, type ZonesCreateBody, type SessionsCreateBody } from "./api.generated.js";
 import { money, moscowDate, node } from "./catalog.js";
 
@@ -20,6 +19,7 @@ export function initAdmin(): void
     const imagePreviewTag = imagePreview.querySelector("img")!;
     const message = document.querySelector<HTMLElement>("#global-message")!;
     let busy = false;
+    let previewObjectUrl = "";
 
     function showError(error: unknown): void
     {
@@ -30,8 +30,14 @@ export function initAdmin(): void
 
     function updatePreview(src = ""): void
     {
+        if (previewObjectUrl && previewObjectUrl !== src)
+        {
+            URL.revokeObjectURL(previewObjectUrl);
+            previewObjectUrl = "";
+        }
         imagePreview.hidden = !src;
-        imagePreviewTag.src = src;
+        if (src) imagePreviewTag.src = src;
+        else imagePreviewTag.removeAttribute("src");
     }
 
     function setForm(form: HTMLFormElement, title: string, values: Record<string, string | number | boolean>): void
@@ -176,12 +182,24 @@ export function initAdmin(): void
             max_players: Number(data.get("max_players")), default_price_minor: Math.round(Number(data.get("price")) * 100),
             is_active: data.has("is_active"),
         };
+        const file = data.get("image");
+        if (file instanceof File && file.name && file.size > 5 * 1024 * 1024)
+            throw new Error("Изображение должно весить не более 5 МБ.");
         const game = id ? await games.update({ id }, body) : await games.create(body);
-        const file = imageField.files?.[0];
-        if (!file) return;
-        const upload = new FormData();
-        upload.set("image", file);
-        await api(`/games/${game!.id}/image`, { method: "POST", body: upload });
+        if (!game) throw new Error("Не получены данные игры.");
+        // Если загрузка не удалась, повторная отправка редактирует созданную игру.
+        (gameForm!.elements.namedItem("id") as HTMLInputElement).value = String(game.id);
+        gameForm!.querySelector("h3")!.textContent = `Игра #${game.id}`;
+        imageUrlField.value = game.image_url ?? "";
+        if (file instanceof File && file.name)
+        {
+            try { await games.uploadImage({ id: game.id }, { image: file }); }
+            catch (error)
+            {
+                await load().catch(() => { });
+                throw new Error(`Игра сохранена, но изображение не загружено: ${error instanceof Error ? error.message : "ошибка загрузки"}`);
+            }
+        }
     }
 
     function bind(form: HTMLFormElement, title: string, save: (data: FormData, id: number) => Promise<unknown>): void
@@ -213,7 +231,11 @@ export function initAdmin(): void
     {
         const file = imageField.files?.[0];
         if (!file) updatePreview(imageUrlField.value);
-        else updatePreview(URL.createObjectURL(file));
+        else
+        {
+            updatePreview(URL.createObjectURL(file));
+            previewObjectUrl = imagePreviewTag.src;
+        }
     });
 
     bind(gameForm, "Новая игра", saveGame);

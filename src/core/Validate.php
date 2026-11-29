@@ -81,6 +81,25 @@ final class Validate
         return $value;
     }
 
+    public static function file(mixed $value, string $field, int $max): array
+    {
+        if (!is_array($value) || !is_int($value['error'] ?? null))
+            self::fail("Поле {$field}: требуется один файл.");
+        if ($value['error'] === UPLOAD_ERR_INI_SIZE || $value['error'] === UPLOAD_ERR_FORM_SIZE)
+            throw new ApiException(413, 'file_too_large', 'Файл превышает допустимый размер.');
+        if (in_array($value['error'], [UPLOAD_ERR_NO_TMP_DIR, UPLOAD_ERR_CANT_WRITE, UPLOAD_ERR_EXTENSION], true))
+            throw new RuntimeException('Ошибка сохранения загруженного файла.');
+        if (
+            $value['error'] !== UPLOAD_ERR_OK || !is_string($value['tmp_name'] ?? null)
+            || !is_uploaded_file($value['tmp_name'])
+        )
+            self::fail("Поле {$field}: не удалось загрузить файл.");
+        if ($value['size'] > $max)
+            throw new ApiException(413, 'file_too_large', 'Файл превышает допустимый размер.');
+        if ($value['size'] < 1) self::fail("Поле {$field}: файл пуст.");
+        return $value;
+    }
+
     public static function fail(string $message): never
     {
         throw new ApiException(422, 'validation_failed', $message);

@@ -2,15 +2,21 @@ import { csrf } from "./config.js";
 
 type QueryValue = string | number | boolean;
 
-type ApiBody = unknown | FormData;
-
 export type Query = Record<string, QueryValue | QueryValue[] | null | undefined>;
 
 interface ApiOptions
 {
     method?: string;
-    body?: ApiBody;
+    body?: unknown;
     query?: Query;
+}
+
+export function fileBody(files: Record<string, File | undefined>): FormData
+{
+    const body = new FormData();
+    for (const [name, file] of Object.entries(files))
+        if (file) body.set(name, file);
+    return body;
 }
 
 export class ApiError extends Error

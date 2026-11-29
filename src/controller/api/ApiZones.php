@@ -16,7 +16,7 @@ class ApiZones extends ApiBase
 		return (new Zone($this->db))->all();
 	}
 
-	#[Route('', method: 'POST', is_admin: true)]
+	#[Route('', method: 'POST', is_admin: true, status: 201)]
 	#[DataContract(Zone::FIELDS)]
 	public function create(#[DataContract(Zone::INPUT)] array $body): array
 	{

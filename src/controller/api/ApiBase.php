@@ -28,9 +28,10 @@ abstract class ApiBase
 				$route->response = $response ? $response[0]->newInstance() : null;
 				foreach ($method->getParameters() as $param) {
 					$name = $param->getName();
-					if (!in_array($name, ['body', 'query', 'params'], true))
+					if (!in_array($name, ['body', 'query', 'params', 'files'], true))
 						throw new LogicException("Неизвестный параметр обработчика: {$name}");
 					$attrs = $param->getAttributes(DataContract::class);
+					if ($name === 'files' && !$attrs) throw new LogicException('Для файлов требуется DataContract.');
 					$route->$name = $attrs ? $attrs[0]->newInstance() : true;
 				}
 				$routes[] = $route;

@@ -26,6 +26,7 @@ class Router
 	public static function match(string $path, array $routes): array
 	{
 		$matched = [];
+		$best = PHP_INT_MAX;
 		foreach ($routes as $route) {
 			$parts = preg_split('/\{([a-z_]+)\}/', $route->template, -1, PREG_SPLIT_DELIM_CAPTURE);
 			$regex = '';
@@ -33,6 +34,13 @@ class Router
 				$regex .= $i % 2 ? '(?P<' . $part . '>[^/]+)' : preg_quote($part, '#');
 
 			if (preg_match('#^' . $regex . '$#D', $path, $matches)) {
+				// Сначала выбираем наиболее конкретный путь, затем HTTP-метод.
+				$priority = intdiv(count($parts), 2);
+				if ($priority > $best) continue;
+				if ($priority < $best) {
+					$matched = [];
+					$best = $priority;
+				}
 				$params = array_filter($matches, 'is_string', ARRAY_FILTER_USE_KEY);
 				$matched[$route->method] = [$route, array_map('rawurldecode', $params)];
 			}

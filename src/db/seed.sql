@@ -64,7 +64,8 @@ WITH
     ),
     planned AS (
         SELECT g.id AS game_id, z.id AS zone_id,
-            date_trunc('day', now()) + (p.day_offset || ' day')::interval + p.hour * interval '1 hour' AS starts_at,
+            (date_trunc('day', now() AT TIME ZONE 'Europe/Moscow') + p.day_offset * interval '1 day' + p.hour * interval '1 hour')
+                AT TIME ZONE 'Europe/Moscow' AS starts_at,
             g.duration_minutes, g.booking_mode, g.min_players, g.max_players, g.default_price_minor
         FROM plan p
         JOIN games g ON g.title = p.title
@@ -74,4 +75,5 @@ WITH
 INSERT INTO sessions (game_id, zone_id, starts_at, ends_at, booking_mode, min_players, capacity, price_minor)
 SELECT game_id, zone_id, starts_at, starts_at + duration_minutes * interval '1 minute',
     booking_mode, min_players, max_players, default_price_minor
-FROM planned;
+FROM planned
+ON CONFLICT DO NOTHING;

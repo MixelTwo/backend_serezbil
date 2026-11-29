@@ -46,16 +46,17 @@ class ApiController
 		if (!in_array($method, ['GET', 'HEAD'], true)) Session::checkCsrf();
 
 		$args = [];
-		foreach (['body', 'query', 'params'] as $name) {
+		foreach (['body', 'query', 'params', 'files'] as $name) {
 			$contract = $route->$name;
 			if ($contract === null) continue;
 			$data = match ($name) {
 				'body' => $this->readBody(),
 				'query' => $_GET,
 				'params' => $params,
+				'files' => $this->readFiles(),
 			};
 			if ($contract instanceof DataContract)
-				$data = Validate::validate($contract, $data, $name !== 'body');
+				$data = Validate::validate($contract, $data, in_array($name, ['query', 'params'], true));
 			elseif ($data instanceof stdClass)
 				$data = get_object_vars($data);
 			$args[$name] = $data;
@@ -66,7 +67,7 @@ class ApiController
 		$res = (new $class($this->db))->$class_method(...$args);
 		header('X-CSRF-Token: ' . Session::csrfToken());
 		session_write_close();
-		$this->sendJson($res, $method);
+		$this->sendJson($res, $method, $route->status);
 	}
 
 	private function readBody(): stdClass | array
@@ -86,9 +87,23 @@ class ApiController
 		return $decoded;
 	}
 
-	private function sendJson(mixed $data, string $method): void
+	private function readFiles(): stdClass
 	{
-		http_response_code(200);
+		if ((int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 6 * 1024 * 1024)
+			throw new ApiException(413, 'body_too_large', 'Тело запроса превышает допустимый размер.');
+		$type = strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0]));
+		if ($type !== 'multipart/form-data')
+			throw new ApiException(415, 'unsupported_media_type', 'Передайте файл через multipart/form-data.');
+		return (object) $_FILES;
+	}
+
+	private function sendJson(mixed $data, string $method, int $status): void
+	{
+		http_response_code($status);
+		if ($status === 204) {
+			header_remove('Content-Type');
+			return;
+		}
 		header('Content-Type: application/json; charset=utf-8');
 		if ($method === 'HEAD') return;
 		echo json_encode(['data' => $data], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);

@@ -13,11 +13,17 @@ class PageController
 	public function run(string $path, string $method): void
 	{
 		header('Cache-Control: no-store');
+		$view = $this->selectView($path);
+		if ($view->view === '404' && !in_array($method, ['GET', 'HEAD'], true)) throw new ApiException(404, 'page_not_found', 'Страница не найдена.');
+		if ($method === 'OPTIONS') {
+			header('Allow: GET, HEAD, OPTIONS');
+			http_response_code(204);
+			return;
+		}
 		if (!in_array($method, ['GET', 'HEAD'], true)) {
-			header('Allow: GET, HEAD');
+			header('Allow: GET, HEAD, OPTIONS');
 			throw new ApiException(405, 'method_not_allowed', 'Метод не поддерживается.');
 		}
-		$view = $this->selectView($path);
 		http_response_code($view->view === '404' ? 404 : 200);
 		header('Content-Type: text/html; charset=utf-8');
 		if ($method === 'HEAD' && !in_array($view->view, ['auth', 'admin', 'orders'], true)) return;

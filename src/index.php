@@ -28,6 +28,7 @@ function write_error(bool $is_api_request, int $status, string $msg, string $cod
 	if (ob_get_level()) ob_clean();
 	if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
 	http_response_code($status);
+	if ($status === 401) header('WWW-Authenticate: Session realm="Serezbil", login="/api/auth/login"');
 	header('Cache-Control: no-store');
 	if ($is_api_request) {
 		header('Content-Type: application/json; charset=utf-8');

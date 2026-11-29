@@ -24,7 +24,7 @@ class ApiSessions extends ApiBase
 		return (new GameSession($this->db))->all($query, true);
 	}
 
-	#[Route('', method: 'POST', is_admin: true)]
+	#[Route('', method: 'POST', is_admin: true, status: 201)]
 	#[DataContract(GameSession::FIELDS)]
 	public function create(#[DataContract(GameSession::INPUT)] array $body): array
 	{
@@ -40,7 +40,7 @@ class ApiSessions extends ApiBase
 		return (new GameSession($this->db))->save($body, $params['id']);
 	}
 
-	#[Route('/{id}/cancel', method: 'POST', is_admin: true)]
+	#[Route('/{id}/cancel', method: 'POST', is_admin: true, status: 204)]
 	public function cancel(#[DataContract(['id' => ['integer', 1, 2147483647]])] array $params): void
 	{
 		(new GameSession($this->db))->cancel($params['id']);

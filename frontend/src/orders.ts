@@ -29,7 +29,7 @@ export function initOrders(): void
         const message = node("p");
         message.hidden = true;
         const pay = node("button", "Оплатить");
-        const cancel = node("button", order.status === "paid" ? "Отменить и вернуть оплату" : "Отменить бронь");
+        const cancel = node("button", order.status === "paid" ? "Отменить и оформить возврат" : "Отменить бронь");
         cancel.className = "button--secondary";
         const remaining = node("p");
         remaining.className = "muted";
@@ -88,7 +88,7 @@ export function initOrders(): void
         });
         cancel.addEventListener("click", () =>
         {
-            if (confirm(order.status === "paid" ? "Отменить заказ и вернуть оплату?" : "Отменить бронь?"))
+            if (confirm(order.status === "paid" ? "Отменить заказ и оформить возврат?" : "Отменить бронь?"))
                 void change(() => orders.cancel({ id: order.id }));
         });
 

@@ -23,7 +23,7 @@ class ApiGames extends ApiBase
 		return (new Game($this->db))->all(true);
 	}
 
-	#[Route('', method: 'POST', is_admin: true)]
+	#[Route('', method: 'POST', is_admin: true, status: 201)]
 	#[DataContract(Game::FIELDS)]
 	public function create(#[DataContract(Game::INPUT)] array $body): array
 	{
@@ -41,8 +41,10 @@ class ApiGames extends ApiBase
 
 	#[Route('/{id}/image', method: 'POST', is_admin: true)]
 	#[DataContract(Game::FIELDS)]
-	public function uploadImage(#[DataContract(['id' => ['integer', 1, 2147483647]])] array $params): array
-	{
-		return (new Game($this->db))->uploadImage($params['id'], $_FILES['image'] ?? null);
+	public function uploadImage(
+		#[DataContract(['id' => ['integer', 1, 2147483647]])] array $params,
+		#[DataContract(['image' => ['file', 5 * 1024 * 1024]])] array $files
+	): array {
+		return (new Game($this->db))->uploadImage($params['id'], $files['image']);
 	}
 }

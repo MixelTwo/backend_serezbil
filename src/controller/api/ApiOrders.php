@@ -18,7 +18,7 @@ class ApiOrders extends ApiBase
 		return (new Order($this->db))->all($_SESSION['user_id']);
 	}
 
-	#[Route('', method: 'POST')]
+	#[Route('', method: 'POST', status: 201)]
 	#[DataContract(['id' => ['integer']])]
 	public function create(#[DataContract([
 		'session_id' => ['integer', 1, 2147483647],
@@ -28,13 +28,13 @@ class ApiOrders extends ApiBase
 		return (new Order($this->db))->create($_SESSION['user_id'], $body['session_id'], $body['participants']);
 	}
 
-	#[Route('/{id}/pay', method: 'POST')]
+	#[Route('/{id}/pay', method: 'POST', status: 204)]
 	public function pay(#[DataContract(self::ID)] array $params): void
 	{
 		(new Order($this->db))->pay($_SESSION['user_id'], $params['id']);
 	}
 
-	#[Route('/{id}/cancel', method: 'POST')]
+	#[Route('/{id}/cancel', method: 'POST', status: 204)]
 	public function cancel(#[DataContract(self::ID)] array $params): void
 	{
 		(new Order($this->db))->cancel($_SESSION['user_id'], $params['id']);

@@ -64,20 +64,10 @@ class Game
 		return $this->format($query->fetch() ?: throw new ApiException(404, 'game_not_found', 'Игра не найдена.'));
 	}
 
-	public function uploadImage(int $id, mixed $file): array
+	public function uploadImage(int $id, array $file): array
 	{
-		if (!is_array($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE)
-			throw new ApiException(422, 'image_required', 'Выберите изображение игры.');
-		if (($file['error'] ?? UPLOAD_ERR_OK) !== UPLOAD_ERR_OK)
-			throw new ApiException(422, 'upload_failed', 'Не удалось загрузить изображение.');
-		if (($file['size'] ?? 0) < 1 || ($file['size'] ?? 0) > 5 * 1024 * 1024)
-			throw new ApiException(422, 'image_too_large', 'Изображение должно весить не более 5 МБ.');
-		if (!is_string($file['tmp_name'] ?? null) || !is_uploaded_file($file['tmp_name']))
-			throw new ApiException(422, 'upload_failed', 'Не удалось обработать загруженный файл.');
-
-		$info = getimagesize($file['tmp_name']);
-		$mime = $info['mime'] ?? null;
-		$ext = match ($mime) {
+		$info = @getimagesize($file['tmp_name']);
+		$ext = match ($info['mime'] ?? null) {
 			'image/png' => 'png',
 			'image/jpeg' => 'jpg',
 			'image/webp' => 'webp',
@@ -86,20 +76,28 @@ class Game
 		if ($ext === null)
 			throw new ApiException(422, 'invalid_image', 'Поддерживаются только PNG, JPG и WEBP.');
 
-		$current = $this->findRaw($id);
 		$dir = self::imageDir();
-		if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir))
-			throw new RuntimeException('Не удалось создать каталог изображений.');
-
-		$filename = 'game-' . $id . '-' . gmdate('YmdHis') . '.' . $ext;
+		$filename = 'game-' . $id . '-' . bin2hex(random_bytes(16)) . '.' . $ext;
 		$target = $dir . '/' . $filename;
-		if (!move_uploaded_file($file['tmp_name'], $target))
-			throw new RuntimeException('Не удалось сохранить изображение.');
-
-		$this->db->prepare('UPDATE games SET image_filename = ? WHERE id = ?')->execute([$filename, $id]);
-		if (is_string($current['image_filename'] ?? null) && $current['image_filename'] !== '' && $current['image_filename'] !== $filename)
-			@unlink($dir . '/' . $current['image_filename']);
-		return $this->find($id);
+		$this->db->beginTransaction();
+		try {
+			$query = $this->db->prepare('SELECT * FROM games WHERE id = ? FOR UPDATE');
+			$query->execute([$id]);
+			$current = $query->fetch() ?: throw new ApiException(404, 'game_not_found', 'Игра не найдена.');
+			if (!move_uploaded_file($file['tmp_name'], $target) || !chmod($target, 0644))
+				throw new RuntimeException('Не удалось сохранить изображение.');
+			$this->db->prepare('UPDATE games SET image_filename = ? WHERE id = ?')->execute([$filename, $id]);
+			$currentImage = $current['image_filename'];
+			$current['image_filename'] = $filename;
+			$this->db->commit();
+		} catch (Throwable $error) {
+			if ($this->db->inTransaction()) $this->db->rollBack();
+			if (is_file($target)) @unlink($target);
+			throw $error;
+		}
+		if (is_string($currentImage))
+			@unlink($dir . '/' . $currentImage);
+		return $this->format($current);
 	}
 
 	private function findRaw(int $id): array

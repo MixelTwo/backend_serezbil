@@ -16,7 +16,7 @@ class ApiAuth extends ApiBase
 		return Session::user(new User($this->db));
 	}
 
-	#[Route('/register', method: 'POST', is_public: true)]
+	#[Route('/register', method: 'POST', is_public: true, status: 201)]
 	#[DataContract(User::FIELDS)]
 	public function register(
 		#[DataContract([
@@ -59,7 +59,7 @@ class ApiAuth extends ApiBase
 		return $user;
 	}
 
-	#[Route('/logout', method: 'POST', is_public: true)]
+	#[Route('/logout', method: 'POST', is_public: true, status: 204)]
 	public function logout(): void
 	{
 		Session::logout();

@@ -32,7 +32,7 @@
 		<div class="editor__preview" id="game-image-preview" hidden>
 			<img src="" alt="">
 		</div>
-		<p class="muted">Можно загрузить PNG, JPG или WEBP.</p>
+		<p class="muted">Можно загрузить PNG, JPG или WEBP до 5 МБ.</p>
 		<label class="editor__check"><input type="checkbox" name="is_active" checked> Активна</label>
 		<div class="editor__actions"><button>Сохранить</button><button type="reset" class="button--secondary">Новая игра</button></div>
 	</form>
