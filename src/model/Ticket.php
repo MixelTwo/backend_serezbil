@@ -61,20 +61,18 @@ class Ticket
 				JOIN tickets t ON t.order_id = o.id WHERE t.code = ? FOR UPDATE OF s');
 			$query->execute([$code]);
 			if (!$query->fetch()) throw new ApiException(404, 'ticket_not_found', 'Билет не найден.');
-			$query = $this->db->prepare("WITH stamp AS MATERIALIZED (SELECT clock_timestamp() AS at)
-				UPDATE tickets t SET status = 'used', checked_in_at = stamp.at
+			$query = $this->db->prepare("UPDATE tickets t SET status = 'used', checked_in_at = clock_timestamp()
 				FROM orders o
 				JOIN sessions s ON s.id = o.session_id
 				JOIN games g ON g.id = s.game_id
 				JOIN zones z ON z.id = s.zone_id
 				JOIN users u ON u.id = o.user_id
-				CROSS JOIN stamp
 				WHERE t.code = ? AND t.order_id = o.id AND t.status = 'valid' AND o.status = 'paid'
-				AND s.status = 'active' AND stamp.at >= s.starts_at AND stamp.at < s.ends_at
+				AND s.status = 'active'
 				RETURNING t.order_id, t.number, g.title AS game_title, z.name AS zone_name, u.login, t.checked_in_at");
 			$query->execute([$code]);
 			$ticket = $query->fetch();
-			if (!$ticket) throw new ApiException(409, 'ticket_unavailable', 'Билет уже использован, отменён или не действует в это время.');
+			if (!$ticket) throw new ApiException(409, 'ticket_unavailable', 'Билет уже использован, отменён или недоступен.');
 			$ticket['checked_in_at'] = (new DateTimeImmutable($ticket['checked_in_at']))->format(DATE_ATOM);
 			$this->db->commit();
 			return $ticket;

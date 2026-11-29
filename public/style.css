@@ -336,6 +336,9 @@ button:disabled {
 	border: 1px solid var(--border);
 	border-radius: .5rem;
 }
+.booking button {
+	margin-left: auto;
+}
 .booking p:not([hidden]) {
 	width: 100%;
 	color: #963b35;
