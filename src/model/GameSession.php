@@ -84,11 +84,14 @@ class GameSession
 
 	private function lockFuture(int $id): void
 	{
-		$query = $this->db->prepare("SELECT *, starts_at > clock_timestamp() AS future FROM sessions WHERE id = ? FOR UPDATE");
+		$query = $this->db->prepare('SELECT * FROM sessions WHERE id = ? FOR UPDATE');
 		$query->execute([$id]);
 		$session = $query->fetch();
 		if (!$session) throw new ApiException(404, 'session_not_found', 'Сеанс не найден.');
-		if (!$session['future'] || $session['status'] !== 'active')
+		// Проверяем время уже после получения блокировки.
+		$query = $this->db->prepare('SELECT starts_at > clock_timestamp() FROM sessions WHERE id = ?');
+		$query->execute([$id]);
+		if (!$query->fetchColumn() || $session['status'] !== 'active')
 			throw new ApiException(409, 'session_closed', 'Изменять можно только предстоящие активные сеансы.');
 	}
 
@@ -128,11 +131,13 @@ class GameSession
 				? 'INSERT INTO sessions (game_id, zone_id, starts_at, ends_at, booking_mode, min_players, capacity, price_minor)
 					VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id'
 				: 'UPDATE sessions SET game_id = ?, zone_id = ?, starts_at = ?, ends_at = ?, booking_mode = ?, min_players = ?,
-					capacity = ?, price_minor = ? WHERE id = ? RETURNING id';
+					capacity = ?, price_minor = ? WHERE id = ? AND starts_at > clock_timestamp() RETURNING id';
 			if ($id !== null) $values[] = $id;
 			$query = $this->db->prepare($sql);
 			$query->execute($values);
-			$session = $this->find((int) $query->fetchColumn());
+			$savedId = $query->fetchColumn();
+			if (!$savedId) throw new ApiException(409, 'session_closed', 'Сеанс уже начался.');
+			$session = $this->find((int) $savedId);
 			$this->db->commit();
 			return $session;
 		} catch (Throwable $error) {
@@ -154,8 +159,9 @@ class GameSession
 			if ($query->fetch()) throw new ApiException(409, 'session_has_orders', 'У сеанса есть действующие заказы.');
 			$query = $this->db->prepare("UPDATE orders SET status = 'expired' WHERE session_id = ? AND status = 'pending' AND expires_at <= clock_timestamp()");
 			$query->execute([$id]);
-			$query = $this->db->prepare("UPDATE sessions SET status = 'cancelled' WHERE id = ?");
+			$query = $this->db->prepare("UPDATE sessions SET status = 'cancelled' WHERE id = ? AND starts_at > clock_timestamp()");
 			$query->execute([$id]);
+			if (!$query->rowCount()) throw new ApiException(409, 'session_closed', 'Сеанс уже начался.');
 			$this->db->commit();
 		} catch (Throwable $error) {
 			$this->db->rollBack();

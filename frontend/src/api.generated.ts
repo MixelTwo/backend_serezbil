@@ -304,6 +304,73 @@ export interface SessionsCancelParams
     id: number;
 }
 
+export interface OrdersListResponseItemTicketsItem
+{
+    number: number;
+    code: string;
+    status: "valid" | "used" | "void";
+    checked_in_at?: string;
+}
+
+export type OrdersListResponseItemTickets = OrdersListResponseItemTicketsItem[];
+
+export interface OrdersListResponseItem
+{
+    id: number;
+    session_id: number;
+    game_title: string;
+    zone_name: string;
+    starts_at: string;
+    ends_at: string;
+    booking_mode: "open" | "private";
+    participants: number;
+    price_minor: number;
+    total_minor: number;
+    status: "pending" | "paid" | "cancelled" | "expired" | "refunded";
+    created_at: string;
+    expires_at: string;
+    paid_at?: string;
+    tickets: OrdersListResponseItemTickets;
+}
+
+export type OrdersListResponse = OrdersListResponseItem[];
+
+export interface OrdersCreateBody
+{
+    session_id: number;
+    participants: number;
+}
+
+export interface OrdersCreateResponse
+{
+    id: number;
+}
+
+export interface OrdersPayParams
+{
+    id: number;
+}
+
+export interface OrdersCancelParams
+{
+    id: number;
+}
+
+export interface TicketsCheckInBody
+{
+    code: string;
+}
+
+export interface TicketsCheckInResponse
+{
+    order_id: number;
+    number: number;
+    game_title: string;
+    zone_name: string;
+    login: string;
+    checked_in_at: string;
+}
+
 export const auth = {
     getAuthSession: () =>
         api<AuthGetAuthSessionResponse>("/auth/session"),
@@ -361,4 +428,23 @@ export const sessions = {
 
     cancel: (params: SessionsCancelParams) =>
         api<unknown>("/sessions/" + encodeURIComponent(params.id) + "/cancel", { method: "POST" }),
+};
+
+export const orders = {
+    list: () =>
+        api<OrdersListResponse>("/orders"),
+
+    create: (body: OrdersCreateBody) =>
+        api<OrdersCreateResponse>("/orders", { method: "POST", body }),
+
+    pay: (params: OrdersPayParams) =>
+        api<unknown>("/orders/" + encodeURIComponent(params.id) + "/pay", { method: "POST" }),
+
+    cancel: (params: OrdersCancelParams) =>
+        api<unknown>("/orders/" + encodeURIComponent(params.id) + "/cancel", { method: "POST" }),
+};
+
+export const tickets = {
+    checkIn: (body: TicketsCheckInBody) =>
+        api<TicketsCheckInResponse>("/tickets/check-in", { method: "POST", body }),
 };

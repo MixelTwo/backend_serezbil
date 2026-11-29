@@ -1,4 +1,6 @@
-import { games, sessions, type GamesListResponseItem, type SessionsListQuery } from "./api.generated.js";
+import { games, sessions, orders, type GamesListResponseItem, type SessionsListQuery, type SessionsListResponseItem } from "./api.generated.js";
+
+import { config } from "./config.js";
 
 export const money = (minor: number) => new Intl.NumberFormat("ru-RU", {
     style: "currency", currency: "RUB", maximumFractionDigits: 2,
@@ -34,6 +36,60 @@ function gameCard(game: GamesListResponseItem, onFilter: () => void): HTMLElemen
     filter.addEventListener("click", onFilter);
     card.append(filter);
     return card;
+}
+
+let bookingInProgress = false;
+
+function bookingForm(item: SessionsListResponseItem): HTMLElement
+{
+    if (!config.user)
+    {
+        const link = node("a", "Войти для бронирования");
+        link.href = "/login";
+        return link;
+    }
+    const form = node("form");
+    form.className = "booking";
+    const label = node("label", "Участники");
+    const count = node("input");
+    count.type = "number";
+    count.min = String(item.min_players);
+    count.max = String(item.available);
+    count.value = count.min;
+    count.required = true;
+    label.append(count);
+    const total = node("strong");
+    const button = node("button", "Забронировать");
+    const message = node("p");
+    message.hidden = true;
+    const price = () => item.price_minor * (item.booking_mode === "open" ? Number(count.value) : 1);
+    const updatePrice = () => { total.textContent = `Итого: ${money(price())}`; };
+    count.addEventListener("input", updatePrice);
+    updatePrice();
+    form.append(label, total, button, message);
+    form.addEventListener("submit", async event =>
+    {
+        event.preventDefault();
+        if (button.disabled || bookingInProgress) return;
+        bookingInProgress = true;
+        button.disabled = true;
+        count.disabled = true;
+        message.hidden = true;
+        try
+        {
+            await orders.create({ session_id: item.id, participants: Number(count.value) });
+            location.assign("/orders");
+        }
+        catch (error)
+        {
+            message.textContent = error instanceof Error ? error.message : "Не удалось забронировать сеанс.";
+            message.hidden = false;
+            bookingInProgress = false;
+            button.disabled = false;
+            count.disabled = false;
+        }
+    });
+    return form;
 }
 
 export function initCatalog(): void
@@ -73,6 +129,7 @@ export function initCatalog(): void
                         ? `Свободен · ${item.min_players}–${item.capacity} игроков`
                         : `Свободных мест: ${item.available} из ${item.capacity}`));
                 card.append(info, details);
+                if (item.available >= item.min_players) card.append(bookingForm(item));
                 sessionList.append(card);
             }
         }

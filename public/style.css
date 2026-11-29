@@ -317,3 +317,75 @@ button:disabled {
 	border-radius: .6rem;
 	border: 1px solid var(--border);
 }
+.booking {
+	display: flex;
+	align-items: end;
+	gap: .75rem;
+	flex-wrap: wrap;
+	width: 100%;
+	border-top: 1px solid var(--border);
+	padding-top: .75rem;
+}
+.booking label {
+	display: grid;
+	gap: .3rem;
+}
+.booking input {
+	width: 6rem;
+	padding: .6rem;
+	border: 1px solid var(--border);
+	border-radius: .5rem;
+}
+.booking p:not([hidden]) {
+	width: 100%;
+	color: #963b35;
+}
+.orders__list {
+	display: grid;
+	gap: 1rem;
+	margin-top: 1rem;
+}
+.orders__list article {
+	background: white;
+	border: 1px solid var(--border);
+	border-radius: .75rem;
+	padding: 1.25rem;
+}
+.orders__heading {
+	display: flex;
+	justify-content: space-between;
+	gap: .75rem;
+	flex-wrap: wrap;
+}
+.orders__heading h2 {
+	margin: 0;
+}
+.orders__heading strong {
+	color: var(--accent);
+}
+.orders__list article p {
+	margin: .5rem 0;
+}
+.orders__list article .editor__actions {
+	margin-top: .75rem;
+}
+.orders__tickets {
+	padding: 0;
+	list-style: none;
+	display: grid;
+	gap: .5rem;
+}
+.orders__tickets li {
+	display: grid;
+	gap: .25rem;
+	padding: .75rem;
+	border: 1px solid var(--border);
+	border-radius: .5rem;
+}
+.orders__tickets code {
+	overflow-wrap: anywhere;
+}
+.notice--error {
+	color: #963b35;
+	background: #fcebea;
+}

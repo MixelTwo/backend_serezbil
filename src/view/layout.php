@@ -38,6 +38,9 @@ $config = ['page' => $page, 'user' => $user ?? null, 'params' => $params];
 				<a href="/">Игры и сеансы</a>
 				<a href="/about.html">О центре</a>
 				<a href="/rules.html">Правила</a>
+				<?php if ($user): ?>
+					<a href="/orders">Мои заказы</a>
+				<?php endif; ?>
 				<?php if (($user['role'] ?? null) === 'admin'): ?>
 					<a href="/admin">Управление</a>
 				<?php endif; ?>

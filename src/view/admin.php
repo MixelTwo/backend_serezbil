@@ -4,6 +4,7 @@
 	<a href="#admin-games">Игры</a>
 	<a href="#admin-zones">Залы</a>
 	<a href="#admin-sessions">Сеансы</a>
+	<a href="#admin-tickets">Билеты</a>
 </nav>
 <section class="admin__section" id="admin-games">
 	<h2>Игры</h2>
@@ -63,5 +64,14 @@
 		</div>
 		<p class="muted">Длительность, режим, вместимость и стоимость берутся из настроек игры.</p>
 		<div class="editor__actions"><button>Сохранить</button><button type="reset" class="button--secondary">Новый сеанс</button></div>
+	</form>
+</section>
+<section class="admin__section" id="admin-tickets">
+	<h2>Билеты</h2>
+	<form method="post" class="editor" id="check-in-form">
+		<label>Код билета<input name="code" required maxlength="36" placeholder="UUID билета"></label>
+		<p class="muted">Билет можно учесть один раз во время соответствующего сеанса.</p>
+		<div class="editor__actions"><button>Отметить посещение</button></div>
+		<p id="check-in-result" hidden></p>
 	</form>
 </section>

@@ -6,6 +6,8 @@ require_once dirname(__DIR__) . '/controller/api/ApiAuth.php';
 require_once dirname(__DIR__) . '/controller/api/ApiGames.php';
 require_once dirname(__DIR__) . '/controller/api/ApiZones.php';
 require_once dirname(__DIR__) . '/controller/api/ApiSessions.php';
+require_once dirname(__DIR__) . '/controller/api/ApiOrders.php';
+require_once dirname(__DIR__) . '/controller/api/ApiTickets.php';
 
 class Router
 {
@@ -16,6 +18,8 @@ class Router
 			ApiGames::getRoutes(),
 			ApiZones::getRoutes(),
 			ApiSessions::getRoutes(),
+			ApiOrders::getRoutes(),
+			ApiTickets::getRoutes(),
 		);
 	}
 
