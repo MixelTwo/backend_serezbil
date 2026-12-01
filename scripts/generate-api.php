@@ -88,7 +88,9 @@ function generateApi(array $routes): string
             $path = implode(' + ', array_map(fn($part, $i) => $i % 2 ? "encodeURIComponent(params.$part)" : literal($part), $parts, array_keys($parts)));
         }
 
-        $response = $route->status === 204 ? 'void' : ($route->response ? contractType($route->response, $prefix . 'Response', $interfaces) : 'unknown');
+        $noBody = $route->status === 204 || $method === 'HEAD';
+        $response = $noBody ? 'void' : ($route->response ? contractType($route->response, $prefix . 'Response', $interfaces) : 'unknown');
+        if (!$noBody && $route->response && $route->response_nullable) $response .= ' | null';
 
         $call = "api<$response>($path" . ($options ? ', { ' . implode(', ', $options) . ' }' : '') . ')';
 

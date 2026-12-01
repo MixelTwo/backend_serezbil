@@ -26,6 +26,7 @@ abstract class ApiBase
 				$route->class_method = $method->getName();
 				$response = $method->getAttributes(DataContract::class);
 				$route->response = $response ? $response[0]->newInstance() : null;
+				$route->response_nullable = $method->getReturnType()?->allowsNull() ?? false;
 				foreach ($method->getParameters() as $param) {
 					$name = $param->getName();
 					if (!in_array($name, ['body', 'query', 'params', 'files'], true))

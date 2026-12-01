@@ -14,6 +14,7 @@ class Route
 	public DataContract | true | null $params = null;
 	public DataContract | null $files = null;
 	public DataContract | null $response = null;
+	public bool $response_nullable = false;
 
 	public function __construct(
 		public string $template,

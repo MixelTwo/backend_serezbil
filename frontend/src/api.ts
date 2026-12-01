@@ -28,7 +28,7 @@ export class ApiError extends Error
     }
 }
 
-export async function api<T = unknown>(path: string, options: ApiOptions = {}): Promise<T | null>
+export async function api<T = unknown>(path: string, options: ApiOptions = {}): Promise<T>
 {
     const { body, query } = options;
     const method = (options.method ?? "GET").toUpperCase();
@@ -73,7 +73,7 @@ export async function api<T = unknown>(path: string, options: ApiOptions = {}): 
     if (method === "HEAD" || response.status === 204)
     {
         if (!response.ok) throw new ApiError(message, response.status, "http_error");
-        return null;
+        return undefined as T;
     }
 
     const result = await response.json().catch(() => null);

@@ -146,6 +146,10 @@ class Order
 		$this->db->beginTransaction();
 		try {
 			$this->lockOrder($userId, $id);
+			$query = $this->db->prepare("SELECT 1 FROM tickets WHERE order_id = ? AND status = 'used' LIMIT 1");
+			$query->execute([$id]);
+			if ($query->fetchColumn())
+				throw new ApiException(409, 'order_has_used_tickets', 'Нельзя отменить заказ, если хотя бы один билет уже учтён.');
 			$query = $this->db->prepare("WITH stamp AS MATERIALIZED (SELECT clock_timestamp() AS at)
 				UPDATE orders o SET status = CASE WHEN o.status = 'paid' THEN 'refunded' ELSE 'cancelled' END
 				FROM sessions s, stamp WHERE o.id = ? AND o.user_id = ? AND s.id = o.session_id

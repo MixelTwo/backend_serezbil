@@ -29,13 +29,16 @@ export function initOrders(): void
         const message = node("p");
         message.hidden = true;
         const pay = node("button", "Оплатить");
+        const hasUsedTickets = order.tickets.some(ticket => ticket.status === "used");
         const cancel = node("button", order.status === "paid" ? "Отменить и оформить возврат" : "Отменить бронь");
         cancel.className = "button--secondary";
         const remaining = node("p");
         remaining.className = "muted";
 
         if (order.status === "pending") actions.append(pay, cancel);
-        else if (order.status === "paid") actions.append(cancel);
+        else if (order.status === "paid" && !hasUsedTickets) actions.append(cancel);
+        else if (order.status === "paid")
+            item.append(node("p", "Возврат недоступен: хотя бы один билет уже учтён."));
         if (order.status === "pending") item.append(remaining);
         if (actions.childElementCount) item.append(actions);
         item.append(message);
@@ -52,7 +55,7 @@ export function initOrders(): void
                 pay.disabled = busy || !left || !future;
                 cancel.disabled = pay.disabled;
             }
-            else if (order.status === "paid") cancel.disabled = busy || !future;
+            else if (order.status === "paid") cancel.disabled = busy || !future || hasUsedTickets;
         }
         clocks.push(tick);
         tick();

@@ -378,7 +378,7 @@ export interface TicketsCheckInResponse
 
 export const auth = {
     getAuthSession: () =>
-        api<AuthGetAuthSessionResponse>("/auth/session"),
+        api<AuthGetAuthSessionResponse | null>("/auth/session"),
 
     register: (body: AuthRegisterBody) =>
         api<AuthRegisterResponse>("/auth/register", { method: "POST", body }),
